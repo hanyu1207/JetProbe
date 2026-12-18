@@ -1,0 +1,35 @@
+---
+import '../styles/global.css';
+const { title = '管理后台' } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>{title}｜企业网站管理系统</title>
+  </head>
+  <body class="bg-slate-50 text-slate-800">
+    <div class="min-h-screen md:grid md:grid-cols-[245px_minmax(0,1fr)]">
+      <aside class="hidden bg-[#12283e] p-5 text-slate-100 md:flex md:flex-col">
+        <a href="/admin" class="mb-7 text-sm font-extrabold tracking-widest text-white">FIXTURE ADMIN<span class="mt-1 block text-[10px] font-normal tracking-[.18em] text-slate-400">WEBSITE MANAGEMENT</span></a>
+        <div class="mb-2 px-2 text-[10px] uppercase tracking-widest text-slate-400">概览</div>
+        <a href="/admin" class="rounded-lg bg-[#1c4d72] px-3 py-2.5 text-sm">▦　数据仪表盘</a>
+        <div class="mb-2 mt-5 px-2 text-[10px] uppercase tracking-widest text-slate-400">产品管理</div>
+        <a href="/admin/products/new" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">▣　产品管理</a>
+        <a href="/admin/products/new#specs" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">≡　参数模板</a>
+        <a href="/admin/products/new#metrics" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">⌁　电气性能</a>
+        <a href="/admin/products/new#files" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">▱　技术资料</a>
+        <div class="mt-auto border-t border-slate-700 pt-4 text-xs text-slate-400">管理员区域 · 首版超级管理员</div>
+      </aside>
+      <main class="min-w-0">
+        <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5 md:px-8">
+          <div class="text-xs text-slate-500">管理后台 / {title}</div>
+          <a href="/" class="text-xs text-sky-700">查看网站 ↗</a>
+        </header>
+        <div class="mx-auto max-w-[1220px] p-4 md:p-8"><slot /></div>
+      </main>
+    </div>
+  </body>
+</html>

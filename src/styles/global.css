@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --navy: #10243a;
+  --blue: #1769aa;
+  --cyan: #1b9eaa;
+  --ink: #263747;
+  --muted: #718093;
+  --line: #dfe7ee;
+  --bg: #f3f6f9;
+  --soft: #f8fafc;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, "Microsoft YaHei", "PingFang SC", Arial, sans-serif; line-height: 1.65; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select, textarea { font: inherit; }
+.container { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+.site-header { background: #fff; border-bottom: 1px solid var(--line); }
+.site-header__inner { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { color: var(--navy); font-weight: 800; letter-spacing: .05em; }
+.brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: .16em; }
+.site-nav { display: flex; align-items: center; gap: 24px; font-size: 13px; }
+.site-nav a { color: #526477; }
+.site-footer { padding: 30px 0; color: var(--muted); font-size: 12px; text-align: center; }
+.hero { background: linear-gradient(125deg, #0b1e32, #123e62 68%, #087e91); color: #fff; padding: 66px 0 56px; }
+.hero__inner { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px; }
+.hero h1 { margin: 12px 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.16; }
+.hero p { max-width: 650px; color: #d4e4ef; }
+.eyebrow { color: #9bd8e4; font-size: 11px; font-weight: 800; letter-spacing: .16em; }
+.hero__visual { min-height: 270px; border: 1px solid #ffffff38; border-radius: 16px; background: linear-gradient(145deg,#ffffff10,#ffffff04); display: grid; place-items: center; color: #c3d7e5; text-align: center; padding: 25px; }
+.button { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--blue); border-radius: 8px; padding: 10px 16px; background: var(--blue); color: #fff; font-weight: 700; font-size: 13px; }
+.button--outline { background: transparent; border-color: #a8c1d4; color: #fff; margin-left: 8px; }
+.section { padding: 42px 0; }
+.section__head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+.section__head h2 { margin: 0; color: var(--navy); font-size: 22px; }
+.section__head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.product-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.product-card { display: block; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 17px; color: var(--ink); }
+.product-card__image { min-height: 150px; display: grid; place-items: center; border: 1px dashed #c4d2dd; border-radius: 9px; background: #f8fafc; color: #8798a7; font-size: 12px; }
+.product-card h3 { margin: 13px 0 4px; color: var(--navy); font-size: 16px; }
+.product-card p { margin: 0; color: var(--muted); font-size: 12px; }
+.empty-state { border: 1px dashed #c5d2dc; border-radius: 12px; padding: 38px 20px; text-align: center; color: var(--muted); background: #fff; }
+.breadcrumb { margin: 22px 0 14px; color: var(--muted); font-size: 12px; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.detail-card { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 22px; }
+.detail-card h2 { margin: 0 0 12px; color: var(--navy); font-size: 18px; }
+.placeholder-media { min-height: 260px; display: grid; place-items: center; text-align: center; border: 1px dashed #b8c8d6; border-radius: 10px; background: #f8fbfd; color: var(--muted); padding: 20px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th,.data-table td { padding: 10px 11px; border-bottom: 1px solid var(--line); text-align: left; }
+.data-table th { background: #f4f7fa; color: #536a7e; }
+.notice { border-left: 4px solid var(--cyan); border-radius: 0 8px 8px 0; padding: 12px 14px; background: #f1f8fa; color: #4b6877; font-size: 12px; }
+@media(max-width:800px){.hero__inner,.detail-grid{grid-template-columns:1fr}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.site-nav{gap:12px}}
+@media(max-width:560px){.container{width:min(100% - 28px,1180px)}.site-header__inner{min-height:60px}.site-nav{gap:9px;font-size:11px}.product-grid{grid-template-columns:1fr}.hero{padding:46px 0}.section{padding:30px 0}}

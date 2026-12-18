@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const product = Astro.url.searchParams.get('product');
+const file = Astro.url.searchParams.get('file');
+---
+<BaseLayout title="联系我们｜测试夹具企业官网" description="提交测试夹具产品需求和技术咨询。">
+  <main class="container section">
+    <div class="breadcrumb">首页 / 联系我们</div>
+    <div class="detail-card" style="max-width:760px;margin:auto">
+      <h2>联系我们 / 产品询价</h2>
+      <p class="muted">第一版将支持客户提交产品需求和技术资料申请。当前表单是布局占位，尚未连接服务端。</p>
+      <div class="notice" style="margin:15px 0">关联产品：{product || '未指定'}　·　资料申请 ID：{file || '无'}</div>
+      <form id="contact-form" class="grid">
+        <label class="field">姓名 *<input required placeholder="联系人姓名" /></label>
+        <label class="field">邮箱 *<input required type="email" placeholder="name@company.com" /></label>
+        <label class="field">公司名称<input placeholder="公司名称" /></label>
+        <label class="field">国家 / 地区<input placeholder="国家或地区" /></label>
+        <label class="field">联系电话<input placeholder="选填" /></label>
+        <label class="field full">需求内容 *<textarea required placeholder="描述产品需求、测试场景或资料用途" style="min-height:130px"></textarea></label>
+        <div class="field full"><button class="button" type="submit">提交需求</button></div>
+      </form>
+      <script>
+        document.querySelector<HTMLFormElement>('#contact-form')?.addEventListener('submit', (event) => { event.preventDefault(); alert('表单接口尚未接入，当前为原型。'); });
+      </script>
+    </div>
+  </main>
+</BaseLayout>

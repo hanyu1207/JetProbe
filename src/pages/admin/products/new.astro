@@ -1,0 +1,8 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ProductEditor from '../../../components/admin/ProductEditor';
+---
+<AdminLayout title="新增产品">
+  <div class="mb-6"><h1 class="text-2xl font-bold text-slate-900">新增产品</h1><p class="mt-1 text-sm text-slate-500">维护产品基础信息、普通参数、电气性能、测试记录和技术文件。</p></div>
+  <ProductEditor client:load />
+</AdminLayout>

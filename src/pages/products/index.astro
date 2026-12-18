@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { createPublicSupabaseClient } from '../../lib/supabase/public';
+import { getRuntimeEnv } from '../../lib/supabase/runtime';
+
+const env = getRuntimeEnv();
+const supabase = createPublicSupabaseClient(env);
+let products: any[] = [];
+let categories: any[] = [];
+let dataConnected = false;
+if (supabase) {
+  const [productsResult, categoriesResult] = await Promise.all([
+    supabase.from('public_products').select('*').eq('locale', 'zh-CN').order('published_at', { ascending: false }),
+    supabase.from('public_categories').select('*').eq('locale', 'zh-CN').order('sort_order', { ascending: true }),
+  ]);
+  if (!productsResult.error) products = productsResult.data ?? [];
+  if (!categoriesResult.error) categories = categoriesResult.data ?? [];
+  dataConnected = !productsResult.error && !categoriesResult.error;
+}
+---
+<BaseLayout title="产品中心｜测试夹具企业官网" description="查看测试夹具产品及其技术规格。">
+  <main class="container section">
+    <div class="breadcrumb">首页 / 产品中心</div>
+    <div class="section__head"><div><h2>产品中心</h2><p>产品分类由后台维护，不在前端代码中固定。</p></div></div>
+    {categories.length > 0 && (
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        {categories.map((category) => <span class="tag">{category.name}</span>)}
+      </div>
+    )}
+    {products.length > 0 ? (
+      <div class="product-grid">{products.map((product) => <ProductCard product={product} />)}</div>
+    ) : (
+      <div class="empty-state">
+        <strong style="display:block;color:var(--navy);font-size:16px;margin-bottom:5px">暂时没有已发布产品</strong>
+        <span>{dataConnected ? '产品完成设计和资料审核后，可在管理后台创建并发布。' : '当前未连接 Supabase，或尚未配置公开产品数据。'}</span>
+      </div>
+    )}
+  </main>
+</BaseLayout>

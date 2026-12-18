@@ -1,0 +1,9 @@
+---
+const { product } = Astro.props;
+---
+<a class="product-card" href={`/products/${product.slug}`}>
+  <div class="product-card__image">产品实物图片待上传</div>
+  <h3>{product.name}</h3>
+  <p>{product.short_description || '产品介绍待补充'}</p>
+  {product.model_number && <p style="margin-top:8px">型号：{product.model_number}</p>}
+</a>

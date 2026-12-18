@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { createPublicSupabaseClient } from '../lib/supabase/public';
+import { getRuntimeEnv } from '../lib/supabase/runtime';
+
+const env = getRuntimeEnv();
+const supabase = createPublicSupabaseClient(env);
+let products: any[] = [];
+let dataConnected = false;
+if (supabase) {
+  const { data, error } = await supabase
+    .from('public_products')
+    .select('*')
+    .eq('locale', 'zh-CN')
+    .order('published_at', { ascending: false })
+    .limit(3);
+  if (!error) {
+    products = data ?? [];
+    dataConnected = true;
+  }
+}
+---
+<BaseLayout title="首页｜测试夹具企业官网" description="专业测试夹具产品展示、技术资料和客户询价平台。">
+  <section class="hero">
+    <div class="container hero__inner">
+      <div>
+        <div class="eyebrow">PRECISION TEST FIXTURE SOLUTIONS</div>
+        <h1>专业测试夹具<br />与测量解决方案</h1>
+        <p>面向电子研发、信号完整性和射频测试应用，展示产品规格、实际测试验证与技术资料。品牌和产品内容将根据正式资料逐步完善。</p>
+        <div style="margin-top:24px">
+          <a class="button" href="/products">浏览产品</a>
+          <a class="button button--outline" href="/contact">技术咨询</a>
+        </div>
+      </div>
+      <div class="hero__visual">
+        <div>
+          <div style="font-size:34px;margin-bottom:8px">⌁</div>
+          <strong>真实产品照片待准备</strong>
+          <div style="font-size:12px;margin-top:5px">不使用虚构产品图或测试曲线</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div><h2>产品中心</h2><p>产品分类和产品信息由管理后台动态维护。</p></div>
+        <a href="/products">查看全部产品 →</a>
+      </div>
+      {products.length > 0 ? (
+        <div class="product-grid">
+          {products.map((product) => <ProductCard product={product} />)}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <strong style="display:block;color:var(--navy);font-size:16px;margin-bottom:5px">产品资料正在准备中</strong>
+          <span>{dataConnected ? '目前还没有已发布的产品。产品定型后可从后台添加。' : '连接 Supabase 并发布产品后，此处将自动显示产品。'}</span>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section" style="background:#fff">
+    <div class="container">
+      <div class="section__head"><div><h2>技术与验证</h2><p>技术能力、测试结果和应用案例均为可配置模块，第一版可先不启用。</p></div></div>
+      <div class="detail-grid">
+        <div class="detail-card"><h2>性能规格</h2><p class="muted">根据实际产品展示插入损耗、回波损耗、阻抗、TDR 等适用指标。</p></div>
+        <div class="detail-card"><h2>测试验证</h2><p class="muted">只发布有测试条件和真实测量依据的数据。没有正式测试数据时不展示曲线。</p></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

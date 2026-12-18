@@ -1,0 +1,57 @@
+import { useMemo, useState } from 'react';
+
+type SpecRow = { id: number; name: string; type: string; value: string; unit: string; isPublic: boolean };
+type MetricRow = { id: number; name: string; requirement: string; target: string; min: string; max: string; unit: string; frequency: string };
+
+const steps = ['基础信息', '普通参数', '电气性能', '测试验证', '技术文件', '价格与发布'];
+
+export default function ProductEditor() {
+  const [step, setStep] = useState(0);
+  const [specs, setSpecs] = useState<SpecRow[]>([{ id: 1, name: '', type: 'text', value: '', unit: '', isPublic: true }]);
+  const [metrics, setMetrics] = useState<MetricRow[]>([{ id: 1, name: '', requirement: 'maximum', target: '', min: '', max: '', unit: 'dB', frequency: '' }]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [toast, setToast] = useState('');
+  const nextId = useMemo(() => Math.max(0, ...specs.map((item) => item.id), ...metrics.map((item) => item.id)) + 1, [specs, metrics]);
+
+  function notify(message: string) {
+    setToast(message);
+    window.setTimeout(() => setToast(''), 2600);
+  }
+
+  function addSpec() {
+    setSpecs((current) => [...current, { id: nextId, name: '', type: 'text', value: '', unit: '', isPublic: true }]);
+  }
+  function addMetric() {
+    setMetrics((current) => [...current, { id: nextId, name: '', requirement: 'maximum', target: '', min: '', max: '', unit: 'dB', frequency: '' }]);
+  }
+  function updateSpec(id: number, key: keyof SpecRow, value: string | boolean) {
+    setSpecs((current) => current.map((item) => item.id === id ? { ...item, [key]: value } : item));
+  }
+  function updateMetric(id: number, key: keyof MetricRow, value: string) {
+    setMetrics((current) => current.map((item) => item.id === id ? { ...item, [key]: value } : item));
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">交互式录入原型：新增参数、性能指标和选择文件目前只在浏览器内演示，尚未写入 Supabase。</div>
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {steps.map((label, index) => <button key={label} onClick={() => setStep(index)} className={`shrink-0 rounded-lg border px-3 py-2 text-sm ${step === index ? 'border-sky-600 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-600'}`}>{index + 1}. {label}</button>)}
+      </div>
+
+      {step === 0 && <section className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-semibold">产品基础信息</h2><div className="mt-4 grid gap-4 md:grid-cols-2"><label className="text-sm text-slate-600">产品名称 *<input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="待产品确定后填写" /></label><label className="text-sm text-slate-600">产品型号<input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="研发定型后填写" /></label><label className="text-sm text-slate-600">产品分类<select className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option>选择后台已有分类</option><option>暂不分类</option></select></label><label className="text-sm text-slate-600">URL Slug<input className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="fixture-model-a" /></label><label className="text-sm text-slate-600 md:col-span-2">产品简介<textarea className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2" rows={3} placeholder="用途、应用场景和产品特点" /></label></div></section>}
+
+      {step === 1 && <section className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">普通技术参数</h2><p className="text-sm text-slate-500">字段来自分类模板，也可以添加产品专属参数。</p></div><button onClick={addSpec} className="rounded-lg border border-sky-300 px-3 py-2 text-sm font-semibold text-sky-800">＋ 添加参数</button></div><div className="mt-4 space-y-3">{specs.map((row) => <div key={row.id} className="grid gap-2 rounded-lg border border-slate-200 p-3 md:grid-cols-[1.2fr_1fr_1.2fr_.7fr_auto_auto]"><input value={row.name} onChange={(e) => updateSpec(row.id,'name',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="参数名称" /><select value={row.type} onChange={(e) => updateSpec(row.id,'type',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm"><option value="text">文本</option><option value="number">数值</option><option value="boolean">布尔</option><option value="single_select">单选</option><option value="multi_select">多选</option><option value="range">范围</option><option value="date">日期</option></select><input value={row.value} onChange={(e) => updateSpec(row.id,'value',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="参数值" /><input value={row.unit} onChange={(e) => updateSpec(row.id,'unit',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="单位" /><label className="flex items-center gap-1 text-xs text-slate-500"><input type="checkbox" checked={row.isPublic} onChange={(e) => updateSpec(row.id,'isPublic',e.target.checked)} />公开</label><button onClick={() => setSpecs((current) => current.filter((item) => item.id !== row.id))} className="text-xs text-rose-700">删除</button></div>)}</div></section>}
+
+      {step === 2 && <section className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">电气性能规格</h2><p className="text-sm text-slate-500">录入设计目标/限值，不在此处录入实测曲线。</p></div><button onClick={addMetric} className="rounded-lg border border-sky-300 px-3 py-2 text-sm font-semibold text-sky-800">＋ 添加性能指标</button></div><div className="mt-4 space-y-3">{metrics.map((row) => <div key={row.id} className="rounded-lg border border-slate-200 p-3"><div className="grid gap-2 md:grid-cols-3"><input value={row.name} onChange={(e) => updateMetric(row.id,'name',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="指标名称，如插入损耗" /><select value={row.requirement} onChange={(e) => updateMetric(row.id,'requirement',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm"><option value="maximum">最大值</option><option value="minimum">最小值</option><option value="target">目标值</option><option value="range">范围</option><option value="typical">典型值</option><option value="pass_fail">通过/失败</option><option value="text">文字要求</option></select><input value={row.unit} onChange={(e) => updateMetric(row.id,'unit',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="单位" /><input value={row.target} onChange={(e) => updateMetric(row.id,'target',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="目标值" /><input value={row.min} onChange={(e) => updateMetric(row.id,'min',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="下限" /><input value={row.max} onChange={(e) => updateMetric(row.id,'max',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm" placeholder="上限" /><input value={row.frequency} onChange={(e) => updateMetric(row.id,'frequency',e.target.value)} className="rounded-md border border-slate-300 px-2 py-2 text-sm md:col-span-2" placeholder="频率范围，例如 0.1–20 GHz" /><button onClick={() => setMetrics((current) => current.filter((item) => item.id !== row.id))} className="text-left text-xs text-rose-700">删除该指标</button></div></div>)}</div><div className="mt-4 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">TDR 是测试方法；特性阻抗曲线、阻抗偏差和不连续位置是结果。插入损耗需注明 S21 符号/幅值约定。不同产品可以选择不同指标。</div></section>}
+
+      {step === 3 && <section className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-semibold">测试验证记录</h2><p className="mt-1 text-sm text-slate-500">记录仪器、校准、DUT、频率范围、端口映射、参考平面和测试设置。</p><div className="mt-4 grid gap-3 md:grid-cols-2"><input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="测试类型：VNA / TDR / 其他" /><input type="date" className="rounded-lg border border-slate-300 px-3 py-2" /><input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="测试设备型号" /><input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="校准方法" /><textarea className="rounded-lg border border-slate-300 px-3 py-2 md:col-span-2" rows={3} placeholder="DUT、端口配置、参考平面和测试设置" /></div></section>}
+
+      {step === 4 && <section className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-semibold">技术文件</h2><p className="mt-1 text-sm text-slate-500">支持 Datasheet、Touchstone、TDR、去嵌入模型和测试报告等。</p><label className="mt-4 flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"><span className="text-lg">＋</span><strong className="mt-2 text-sm">选择文件</strong><span className="mt-1 text-xs text-slate-500">当前只在浏览器中显示选择结果，未上传</span><input type="file" multiple className="hidden" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} /></label><div className="mt-3 space-y-2">{files.map((file) => <div key={`${file.name}-${file.size}`} className="flex items-center justify-between rounded-lg border border-slate-200 p-3 text-sm"><span>{file.name}</span><span className="text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</span></div>)}</div><div className="mt-4 grid gap-3 md:grid-cols-2"><select className="rounded-lg border border-slate-300 px-3 py-2"><option>文件权限：内部（默认）</option><option>公开下载</option><option>申请获取</option></select><input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="模型方法 / 兼容软件 / 版本" /></div></section>}
+
+      {step === 5 && <section className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-semibold">价格与发布</h2><div className="mt-4 grid gap-3 md:grid-cols-2"><select className="rounded-lg border border-slate-300 px-3 py-2"><option>联系询价</option><option>参考价格</option><option>价格区间</option><option>不显示价格</option></select><select className="rounded-lg border border-slate-300 px-3 py-2"><option>CNY · 人民币</option><option>USD · 美元</option><option>EUR · 欧元</option></select><input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="参考价格（有真实价格时填写）" /><input className="rounded-lg border border-slate-300 px-3 py-2" placeholder="价格单位" /></div><div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-600"><label><input type="checkbox" className="mr-2" />首页推荐</label><label><input type="checkbox" defaultChecked className="mr-2" />先保存草稿</label></div></section>}
+
+      <div className="flex flex-wrap justify-between gap-3"><button disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm disabled:opacity-40">上一步</button><div className="flex gap-2"><button onClick={() => notify('原型尚未连接数据库，未保存任何数据。')} className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm">保存草稿</button><button onClick={() => step === steps.length - 1 ? notify('发布接口尚未连接；正式发布前需校验真实资料。') : setStep((value) => Math.min(steps.length - 1, value + 1))} className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white">{step === steps.length - 1 ? '预览与发布' : '下一步'}</button></div></div>
+      {toast && <div role="status" className="fixed bottom-5 right-5 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-xl">{toast}</div>}
+    </div>
+  );
+}

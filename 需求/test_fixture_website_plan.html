@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="测试夹具企业官网项目的前期规划与技术方案">
+<title>测试夹具企业官网｜前期方案总结</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--cyan:#19a7b8;--ink:#243447;--muted:#667789;--line:#dce5ed;--bg:#f3f6f9;--white:#fff;--pale:#eaf3fa}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Microsoft YaHei","PingFang SC",Arial,sans-serif;line-height:1.75}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.hero{background:linear-gradient(125deg,#0b1e32,#123e62 68%,#087e91);color:#fff;padding:64px 24px 52px}.hero-inner,.wrap{max-width:1080px;margin:auto}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#9bd8e4;font-weight:700}.hero h1{font-size:clamp(30px,5vw,48px);line-height:1.2;margin:14px 0}.hero p{max-width:720px;color:#d4e4ef;margin:14px 0 0;font-size:16px}.hero-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.pill{border:1px solid #ffffff45;border-radius:30px;padding:5px 12px;font-size:12px;color:#e8f5fa}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;max-width:1080px;margin:30px auto;padding:0 20px}.toc{position:sticky;top:20px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}.toc strong{display:block;margin-bottom:10px;color:var(--navy)}.toc a{display:block;padding:5px 0;color:var(--muted);font-size:13px}.content{min-width:0}.section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:18px;box-shadow:0 5px 18px #18334b08}.section h2{font-size:22px;color:var(--navy);margin:0 0 16px;display:flex;align-items:center;gap:10px}.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--pale);color:var(--blue);font-size:13px}.section h3{font-size:16px;color:#173b59;margin:20px 0 8px}.section p{margin:8px 0}.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}.card b{display:block;color:var(--navy);margin-bottom:4px}.card small{color:var(--muted)}.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:#e8f5f6;color:#087b88;margin-left:6px}
+ul,ol{padding-left:22px;margin:8px 0}li{margin:4px 0}table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#f2f6fa;color:#24445e;font-weight:700}.architecture{background:#f5f9fc;border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}.node{max-width:560px;margin:0 auto;padding:13px 16px;border:1px solid #c9dce9;border-radius:10px;background:#fff}.node strong{display:block;color:var(--navy)}.node span{font-size:12px;color:var(--muted)}.arrow{color:var(--cyan);font-size:22px;line-height:1.6}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px;margin:12px auto}.note{border-left:4px solid var(--cyan);background:#f1f8fa;padding:13px 16px;border-radius:0 9px 9px 0;margin:14px 0}.checklist{list-style:none;padding:0}.checklist li{padding-left:28px;position:relative}.checklist li:before{content:"✓";position:absolute;left:0;color:#15939e;font-weight:800}.footer{text-align:center;color:var(--muted);font-size:12px;padding:12px 20px 38px}.actions{display:flex;gap:10px;justify-content:flex-end;max-width:1080px;margin:18px auto 0;padding:0 20px}.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 13px;color:var(--navy);cursor:pointer;font-size:13px}.btn:hover{background:#edf5fa}
+@media(max-width:760px){.layout{display:block;margin:18px auto}.toc{position:static;margin-bottom:16px}.toc nav{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.cards,.two{grid-template-columns:1fr}.section{padding:21px}.hero{padding:48px 22px 40px}}
+@media print{body{background:#fff}.hero{padding:35px 24px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.layout{display:block;max-width:none;margin:16px 0;padding:0}.toc,.actions{display:none}.section{box-shadow:none;break-inside:avoid;margin-bottom:12px}.footer{padding-bottom:0}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="hero-inner">
+  <div class="eyebrow">PROJECT BRIEF · WEBSITE PLAN</div>
+  <h1>测试夹具企业官网<br>前期方案总结</h1>
+  <p>建立一个专业、可持续维护的测试夹具产品展示与客户联系网站。先确定产品内容、网站结构和技术架构，再进入开发与部署阶段。</p>
+  <div class="hero-meta"><span class="pill">中文首发</span><span class="pill">支持中英文扩展</span><span class="pill">初期不购买域名</span><span class="pill">优先使用免费方案</span></div>
+ </div>
+</header>
+<div class="actions"><button class="btn" onclick="window.print()">打印 / 保存为 PDF</button><button class="btn" onclick="document.documentElement.scrollTo({top:0,behavior:'smooth'})">返回顶部 ↑</button></div>
+<div class="layout">
+ <aside class="toc"><strong>文档目录</strong><nav>
+  <a href="#goal">01 项目目标</a><a href="#products">02 产品与客户</a><a href="#stack">03 技术架构</a><a href="#maintenance">04 维护方式</a><a href="#frontend">05 前台页面</a><a href="#backend">06 后台功能</a><a href="#design">07 视觉方向</a><a href="#cost">08 域名与费用</a><a href="#principles">09 已确定原则</a><a href="#next">10 下一步计划</a>
+ </nav></aside>
+ <main class="content">
+  <section class="section" id="goal"><h2><span class="num">01</span>项目目标</h2>
+   <p>建设一个真正可以在线访问、长期维护、持续增加产品的测试夹具企业官网，而不是只生成一个独立 HTML 文件。</p>
+   <ul><li>展示公司产品、技术能力、产品参数和测试资料。</li><li>让国内外潜在客户了解产品，并通过网站联系或询价。</li><li>兼顾标准化产品销售展示与定制业务介绍。</li></ul>
+  </section>
+  <section class="section" id="products"><h2><span class="num">02</span>产品范围与目标客户</h2>
+   <div class="cards">
+    <div class="card"><b>VNA 测试夹具</b><small>面向矢量网络分析仪测试场景</small></div>
+    <div class="card"><b>高速信号测试夹具</b><small>高速数字接口与信号完整性测试</small></div>
+    <div class="card"><b>2x-Thru 测试夹具</b><small>夹具表征与去嵌入应用</small></div>
+    <div class="card"><b>射频测试夹具</b><small>射频器件与电路测试</small></div>
+    <div class="card"><b>PCB 功能测试夹具</b><small>PCB 板级功能验证</small></div>
+    <div class="card"><b>定制测试夹具</b><small>根据客户需求设计与制造</small></div>
+   </div>
+   <h3>目标客户</h3><p>电子研发企业、高校及科研实验室、PCB 设计及制造企业，以及国内外电子测试领域客户。</p>
+   <h3>现有素材</h3><p>产品实物照片、产品技术参数、测试数据、S 参数文件。实际测试数据上线时，应标明测试设备、校准方式、频率范围、DUT 和测试条件，不使用虚构曲线冒充实测结果。</p>
+  </section>
+  <section class="section" id="stack"><h2><span class="num">03</span>推荐技术架构</h2>
+   <div class="architecture">
+    <div class="node"><strong>客户访问网站</strong><span>电脑 / 手机 / 国内外客户</span></div><div class="arrow">↓</div>
+    <div class="node"><strong>Cloudflare Pages</strong><span>网站前台托管、HTTPS、GitHub 自动部署</span></div><div class="arrow">↕</div>
+    <div class="node"><strong>Supabase</strong><span>数据库、管理员认证、产品图片和技术文件存储、询价数据</span></div>
+    <div class="two"><div class="node"><strong>VS Code</strong><span>本地开发、修改代码与预览</span></div><div class="node"><strong>在线管理后台</strong><span>产品、图片、参数、资料维护</span></div></div>
+    <div class="arrow">↓</div><div class="node"><strong>GitHub</strong><span>代码仓库、版本管理；代码更新触发自动部署</span></div>
+   </div>
+   <h3>各平台职责</h3>
+   <table><thead><tr><th>平台</th><th>主要用途</th><th>官方地址</th></tr></thead><tbody>
+    <tr><td><b>GitHub</b></td><td>保存源代码、版本管理、协作</td><td><a href="https://github.com/" target="_blank" rel="noopener">github.com</a></td></tr>
+    <tr><td><b>VS Code</b></td><td>本地编写和调试网站代码</td><td><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">code.visualstudio.com</a></td></tr>
+    <tr><td><b>Cloudflare Pages</b></td><td>托管网站前台，连接 GitHub 自动部署</td><td><a href="https://pages.cloudflare.com/" target="_blank" rel="noopener">pages.cloudflare.com</a></td></tr>
+    <tr><td><b>Supabase</b></td><td>数据库、身份认证、文件存储和数据接口</td><td><a href="https://supabase.com/" target="_blank" rel="noopener">supabase.com</a></td></tr>
+   </tbody></table>
+   <div class="note">以上是当前首选方案，不代表已经注册或部署。免费套餐均有额度和使用限制，正式运营前需要评估存储、流量、备份和安全要求。</div>
+  </section>
+  <section class="section" id="maintenance"><h2><span class="num">04</span>网站维护方式</h2>
+   <div class="cards">
+    <div class="card"><b>本地代码维护</b><p>通过 VS Code 修改页面布局、导航栏、首页、详情页模板、视觉样式和新功能。完成后提交 GitHub，由 Cloudflare Pages 自动部署。</p></div>
+    <div class="card"><b>网页后台维护</b><p>通过浏览器登录管理员后台，新增或编辑产品、上传图片和技术资料、维护参数及查看客户询价，不必每次修改代码。</p></div>
+   </div>
+   <h3>典型新增产品流程</h3><ol><li>管理员登录后台，进入产品管理。</li><li>填写产品名称、型号、分类、介绍和技术参数。</li><li>上传产品照片、PDF 参数手册及 S 参数文件。</li><li>保存并发布，前台产品中心及详情页读取最新数据。</li></ol>
+  </section>
+  <section class="section" id="frontend"><h2><span class="num">05</span>网站前台页面规划</h2>
+   <table><thead><tr><th>页面</th><th>主要内容</th></tr></thead><tbody>
+    <tr><td><b>首页</b></td><td>品牌介绍、核心产品、技术优势、应用领域、定制服务和联系入口。</td></tr>
+    <tr><td><b>产品中心</b></td><td>六类产品分类展示，支持搜索和筛选。</td></tr>
+    <tr><td><b>产品详情</b></td><td>产品图片、型号、介绍、频率范围、接口、机械尺寸、测试数据、资料下载和询价入口。</td></tr>
+    <tr><td><b>技术中心</b></td><td>VNA、S 参数、TDR、2x-Thru、De-embedding、夹具表征及高速信号测试。</td></tr>
+    <tr><td><b>定制服务</b></td><td>需求沟通、技术分析、方案设计、加工制造、测试验证和交付流程。</td></tr>
+    <tr><td><b>技术资料</b></td><td>Datasheet、产品说明书、测试报告、Touchstone 文件、机械尺寸图和使用说明。</td></tr>
+    <tr><td><b>联系我们</b></td><td>联系方式、邮箱、公司信息和客户询价表单。</td></tr>
+   </tbody></table>
+  </section>
+  <section class="section" id="backend"><h2><span class="num">06</span>网站后台功能规划</h2>
+   <div class="cards">
+    <div class="card"><b>管理员登录</b><small>身份认证与权限控制</small></div>
+    <div class="card"><b>数据仪表盘</b><small>产品数量、询价数量、最近更新</small></div>
+    <div class="card"><b>产品管理</b><small>新增、编辑、删除、发布和下架</small></div>
+    <div class="card"><b>分类管理</b><small>维护产品类别及排序</small></div>
+    <div class="card"><b>图片管理</b><small>产品主图、细节图及展示图</small></div>
+    <div class="card"><b>技术资料管理</b><small>PDF、S 参数、测试报告和说明书</small></div>
+    <div class="card"><b>询价管理</b><small>查看客户提交的需求和联系方式</small></div>
+    <div class="card"><b>网站内容管理</b><small>首页介绍、优势、联系方式等</small></div>
+   </div>
+   <div class="note">安全要求：必须配置管理员认证和数据库访问策略（如 Supabase RLS），敏感的 service role / 管理员密钥不得放进浏览器前端代码。询价邮件通知、反垃圾和数据备份需要单独设计。</div>
+  </section>
+  <section class="section" id="design"><h2><span class="num">07</span>视觉设计方向</h2>
+   <p>参考 Keysight、Rohde & Schwarz、Tektronix 等专业测试测量品牌，突出精密、可靠、工程化和国际化。</p>
+   <div class="cards"><div class="card"><b>主色</b><small>深海军蓝、科技蓝</small></div><div class="card"><b>辅助色</b><small>白色、少量青色点缀</small></div><div class="card"><b>视觉重点</b><small>产品实物、接口细节、真实实验室场景</small></div><div class="card"><b>页面气质</b><small>简洁、现代、专业，信息层级清楚</small></div></div>
+   <p class="muted">避免过度炫酷动画、无意义科技背景和未经验证的测试曲线。优先使用真实产品照片和有测试条件说明的数据。</p>
+  </section>
+  <section class="section" id="cost"><h2><span class="num">08</span>域名与费用方案</h2>
+   <div class="note"><b>当前决定：初期不购买自定义域名，不租用独立服务器，优先使用免费服务。</b></div>
+   <p>Cloudflare Pages 部署后可提供免费的 <code>*.pages.dev</code> 项目网址，例如 <code>https://vectorfix.pages.dev</code>（仅为示例，VECTORFIX 尚未确定为正式品牌名）。该网址可以直接发给客户访问。</p>
+   <table><thead><tr><th>项目</th><th>初期计划</th><th>说明</th></tr></thead><tbody>
+    <tr><td>VS Code</td><td>免费</td><td>本地开发工具</td></tr><tr><td>GitHub</td><td>免费方案</td><td>代码仓库和版本管理</td></tr><tr><td>Cloudflare Pages</td><td>免费方案</td><td>网站托管，受套餐限制</td></tr><tr><td>Supabase</td><td>免费额度</td><td>数据库及文件存储，受额度限制</td></tr><tr><td>自定义域名</td><td>暂不购买</td><td>后续需要时再购买并绑定</td></tr><tr><td>独立服务器</td><td>暂不购买</td><td>初期采用托管服务</td></tr></tbody></table>
+   <p class="muted">免费网址不影响基本产品展示和联系功能，但搜索引擎收录效果不作保证。邮件通知需要另行接入邮件服务。正式商用前需重新评估套餐、服务条款、数据备份和安全性。</p>
+  </section>
+  <section class="section" id="principles"><h2><span class="num">09</span>目前已确定的原则</h2>
+   <ul class="checklist"><li>建设真正在线运行的网站，而非仅交付单个 HTML 文件。</li><li>首选 GitHub + Cloudflare Pages + Supabase 架构。</li><li>同时支持 VS Code 本地代码维护和网页后台管理。</li><li>第一版中文，数据结构预留英文扩展能力。</li><li>初期不购买自定义域名，不租用独立服务器。</li><li>优先使用免费服务，降低初期成本。</li><li>支持后续持续增加产品、参数、图片和技术资料。</li><li>采用国际专业测试仪器品牌风格。</li><li>目前只确定方案，尚未开始注册平台或正式部署。</li></ul>
+  </section>
+  <section class="section" id="next"><h2><span class="num">10</span>下一步工作顺序</h2>
+   <ol><li><b>完善总体规划：</b>确认网站页面结构、功能需求和客户访问路径。</li><li><b>确定品牌与视觉：</b>确认品牌名称、导航结构、首页及产品详情页样式。</li><li><b>设计数据结构：</b>确定产品、分类、图片、技术资料、询价等数据字段。</li><li><b>规划管理后台：</b>确定后台页面、权限和管理流程。</li><li><b>开始开发：</b>使用 VS Code 开发前台和后台。</li><li><b>本地测试：</b>验证产品展示、文件上传、数据管理和询价功能。</li><li><b>最后部署：</b>连接 GitHub 与 Cloudflare Pages，测试线上网站。</li></ol>
+   <div class="note">当前阶段先完善方案和设计，不急着注册平台、部署网站或购买域名。方案确认后再按阶段开发。</div>
+  </section>
+ </main>
+</div>
+<footer class="footer">测试夹具企业官网项目 · 前期方案总结<br>文档可在浏览器中打开，也可使用“打印 / 保存为 PDF”留存。</footer>
+</body>
+</html>

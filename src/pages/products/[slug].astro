@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { createPublicSupabaseClient } from '../../lib/supabase/public';
+import { getRuntimeEnv } from '../../lib/supabase/runtime';
+
+export const prerender = false;
+const slug = Astro.params.slug ?? '';
+const env = getRuntimeEnv();
+const supabase = createPublicSupabaseClient(env);
+let product: any = null;
+let revision: any = null;
+let specs: any[] = [];
+let performanceSpecs: any[] = [];
+let testRuns: any[] = [];
+let testResults: any[] = [];
+let resultFiles: any[] = [];
+let files: any[] = [];
+let media: any[] = [];
+let mediaItems: any[] = [];
+const connected = Boolean(supabase);
+
+if (supabase) {
+  const productResult = await supabase.from('public_products').select('*').eq('slug', slug).eq('locale', 'zh-CN').maybeSingle();
+  product = productResult.data;
+  if (product) {
+    const revisionResult = await supabase.from('public_product_revisions').select('*').eq('product_id', product.id).eq('is_current', true).maybeSingle();
+    revision = revisionResult.data;
+    const [specResult, metricResult, runResult, fileResult, mediaResult] = await Promise.all([
+      revision ? supabase.from('public_product_specs').select('*').eq('product_revision_id', revision.id).order('sort_order') : Promise.resolve({ data: [], error: null }),
+      revision ? supabase.from('public_product_performance_specs').select('*').eq('product_revision_id', revision.id).order('sort_order') : Promise.resolve({ data: [], error: null }),
+      revision ? supabase.from('public_test_runs').select('*').eq('product_revision_id', revision.id).order('tested_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      supabase.from('public_product_files').select('*').eq('product_id', product.id).order('sort_order'),
+      supabase.from('public_product_media').select('*').eq('product_id', product.id).order('sort_order'),
+    ]);
+    specs = specResult.data ?? [];
+    performanceSpecs = metricResult.data ?? [];
+    testRuns = runResult.data ?? [];
+    files = fileResult.data ?? [];
+    media = mediaResult.data ?? [];
+    if (testRuns.length) {
+      const runIds = testRuns.map((run) => run.id);
+      const resultResponse = await supabase.from('public_test_results').select('*').in('test_run_id', runIds).order('sort_order');
+      testResults = resultResponse.data ?? [];
+      if (testResults.length) {
+        const resultIds = testResults.map((result) => result.id);
+        const attachmentResponse = await supabase.from('public_test_result_files').select('*').in('test_result_id', resultIds).order('sort_order');
+        resultFiles = attachmentResponse.data ?? [];
+      }
+    }
+    mediaItems = media.map((item) => ({
+      ...item,
+      publicUrl: supabase.storage.from(item.storage_bucket).getPublicUrl(item.storage_path).data.publicUrl,
+    }));
+  }
+}
+
+const testRunsWithResults = testRuns.map((run) => ({
+  ...run,
+  results: testResults
+    .filter((result) => result.test_run_id === run.id)
+    .map((result) => ({
+      ...result,
+      attachments: resultFiles
+        .filter((attachment) => attachment.test_result_id === result.id)
+        .map((attachment) => ({ ...attachment, file: files.find((file) => file.id === attachment.product_file_id) }))
+        .filter((attachment) => Boolean(attachment.file)),
+    })),
+}));
+
+const displayPrice = product?.pricing_mode === 'indicative'
+  ? `参考价格：${product.currency} ${product.price_amount}`
+  : product?.pricing_mode === 'range'
+    ? `参考价格区间：${product.currency} ${product.price_min} – ${product.price_max}`
+    : product?.pricing_mode === 'quote'
+      ? '联系询价'
+      : null;
+
+function formatSpecValue(spec: any) {
+  if (spec.value_text !== null && spec.value_text !== undefined) return spec.value_text;
+  if (spec.value_number !== null && spec.value_number !== undefined) return spec.value_number;
+  if (spec.value_boolean !== null && spec.value_boolean !== undefined) return spec.value_boolean ? '是' : '否';
+  if (spec.value_json !== null && spec.value_json !== undefined) return JSON.stringify(spec.value_json);
+  if (spec.value_date) return spec.value_date;
+  if (spec.value_min !== null && spec.value_max !== null) return `${spec.value_min} – ${spec.value_max}`;
+  return '—';
+}
+
+function formatRequirement(item: any) {
+  if (item.requirement_kind === 'minimum') return `≥ ${item.min_value}`;
+  if (item.requirement_kind === 'maximum') return `≤ ${item.max_value}`;
+  if (item.requirement_kind === 'range') return `${item.min_value} – ${item.max_value}`;
+  if (item.requirement_kind === 'pass_fail') return item.passed ? '通过' : '不通过';
+  if (item.requirement_kind === 'text') return item.value_text;
+  return item.target_value ?? '—';
+}
+---
+<BaseLayout title={product ? `${product.name}｜产品详情` : '产品详情｜测试夹具企业官网'} description={product?.seo_description || product?.short_description || '测试夹具产品详情。'}>
+  <main class="container section">
+    <div class="breadcrumb"><a href="/">首页</a> / <a href="/products">产品中心</a> / {product?.name ?? slug}</div>
+    {!product ? (
+      <div class="empty-state"><strong style="display:block;color:var(--navy);font-size:17px;margin-bottom:5px">未找到已发布产品</strong><span>{connected ? '产品不存在、尚未发布，或当前访问版本不可公开。' : 'Supabase 尚未配置，无法读取产品数据。'}</span></div>
+    ) : (
+      <>
+        <div class="section__head">
+          <div><div class="eyebrow" style="color:var(--blue)">PRODUCT DETAIL</div><h2 style="margin-top:5px">{product.name}</h2><p>{product.model_number ? `型号：${product.model_number}` : '型号待维护'} {revision ? ` · 版本 ${revision.revision_code}` : ''}</p></div>
+          <a class="button" href={`/contact?product=${encodeURIComponent(product.slug)}`}>产品询价</a>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-card">
+            {mediaItems.length > 0 ? (
+              <div style="display:grid;gap:10px">
+                {mediaItems.filter((item) => item.is_cover).slice(0,1).map((item) => <img src={item.publicUrl} alt={item.alt_text || product.name} style="width:100%;border-radius:9px;object-fit:contain;max-height:360px;background:#f7f9fb" />)}
+                <div style="display:flex;gap:8px;flex-wrap:wrap">{mediaItems.filter((item) => !item.is_cover).map((item) => <img src={item.publicUrl} alt={item.alt_text || product.name} style="width:90px;height:70px;object-fit:cover;border-radius:7px" />)}</div>
+              </div>
+            ) : <div class="placeholder-media">产品主图和细节照片待上传</div>}
+          </div>
+          <div class="detail-card">
+            <h2>产品概述</h2><p class="muted">{product.short_description || '产品介绍待补充。'}</p>
+            {displayPrice && <div class="notice">{displayPrice}</div>}
+            {product.description_md && <div style="margin-top:14px;white-space:pre-wrap">{product.description_md}</div>}
+          </div>
+        </div>
+        <section class="section" style="padding-bottom:0"><div class="detail-card"><h2>机械与接口参数</h2>{specs.length ? <table class="data-table"><thead><tr><th>参数</th><th>规格</th><th>单位</th></tr></thead><tbody>{specs.map((spec) => <tr><td>{spec.label || spec.code}</td><td>{formatSpecValue(spec)}</td><td>{spec.unit || '—'}</td></tr>)}</tbody></table> : <p class="muted">暂无已公开参数。</p>}</div></section>
+        <section class="section" style="padding-bottom:0"><div class="detail-card"><h2>电气性能规格</h2>{performanceSpecs.length ? <table class="data-table"><thead><tr><th>指标</th><th>要求</th><th>频率范围</th><th>说明</th></tr></thead><tbody>{performanceSpecs.map((item) => <tr><td>{item.label || item.code}</td><td>{formatRequirement(item)} {item.unit || ''}</td><td>{item.frequency_min !== null ? `${item.frequency_min}–${item.frequency_max} ${item.frequency_unit}` : '—'}</td><td>{item.convention_note || item.notes || '—'}</td></tr>)}</tbody></table> : <p class="muted">暂无已公开性能规格。</p>}</div></section>
+        <section class="section" style="padding-bottom:0"><div class="detail-card"><h2>测试结果与验证</h2>{testRunsWithResults.length ? testRunsWithResults.map((run) => <div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>{run.title}</strong><p class="muted" style="margin:4px 0">{run.test_type} · {run.tested_at ? new Date(run.tested_at).toLocaleDateString('zh-CN') : '测试日期未填写'}</p><p class="muted">{run.summary || '测试摘要待补充'}</p>{run.results.map((result) => <div style="margin-top:8px;padding:9px;background:#f8fafc;border-radius:7px;font-size:13px"><strong>{result.metric_code || '测试结果'}</strong>：{result.result_kind === 'scalar' ? `${result.value_numeric} ${result.unit || ''}` : result.result_kind === 'range' ? `${result.min_value}–${result.max_value} ${result.unit || ''}` : result.result_kind === 'pass_fail' ? (result.passed ? '通过' : '不通过') : result.value_text || '曲线数据见附件'}{result.attachments.map((attachment) => <div style="margin-top:5px"><a href={attachment.file.access_level === 'public' ? `/api/files/${attachment.file.id}/download` : `/contact?file=${attachment.file.id}`}>{attachment.file.title}（{attachment.artifact_role}）</a></div>)}</div>)}</div>) : <p class="muted">暂未发布测试数据。后续只展示有测试条件说明的真实测量结果。</p>}</div></section>
+        <section class="section" style="padding-bottom:0"><div class="detail-card"><h2>技术资料下载</h2>{files.length ? <div style="display:grid;gap:10px">{files.map((file) => <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px"><div><strong>{file.title}</strong><div class="muted" style="font-size:12px">{file.file_category_label || file.file_category} · {file.file_format || file.mime_type || '文件'} · {file.size_bytes ? `${(file.size_bytes/1024/1024).toFixed(2)} MB` : ''}</div></div>{file.access_level === 'public' ? <a href={`/api/files/${file.id}/download`} class="button">下载</a> : <a href={`/contact?file=${file.id}`} class="button">申请获取</a>}</div>)}</div> : <p class="muted">暂无已发布技术资料。</p>}</div></section>
+      </>
+    )}
+  </main>
+</BaseLayout>
