@@ -3,6 +3,7 @@
 | 文件 | 内容 |
 |---|---|
 | `website_operations_manual.html` | 日常启动、跨电脑开发、Git、数据库、故障排查与发布维护（持续更新） |
+| `supabase-development-v0.4.md` | 独立开发库接入、迁移和种子、管理员授权、自检及联调验收 |
 | `product-draft-development-v0.3.md` | 产品草稿与模板参数、审核发布和验收测试 |
 | `catalog-development-v0.2.md` | 分类及普通参数模板管理 |
 | `project-blueprint-v1.1.html` | 项目最终定位、技术路线、页面结构和开发边界 |

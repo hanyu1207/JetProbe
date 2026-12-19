@@ -1,10 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import type { RuntimeEnv } from './runtime';
+import { getPublicConfig } from './config';
 
 export function createPublicSupabaseClient(env: RuntimeEnv) {
-  if (!env.PUBLIC_SUPABASE_URL || !env.PUBLIC_SUPABASE_ANON_KEY) return null;
+  const config = getPublicConfig(env);
+  if (!config) return null;
 
-  return createClient(env.PUBLIC_SUPABASE_URL, env.PUBLIC_SUPABASE_ANON_KEY, {
+  return createClient(config.url, config.key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

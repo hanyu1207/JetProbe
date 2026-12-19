@@ -1,5 +1,7 @@
 # Copy to .dev.vars for local Cloudflare runtime development.
 # Use a dedicated Supabase development project or local Supabase credentials.
+# PUBLIC_SUPABASE_ANON_KEY: publishable (preferred) or legacy anon.
+# SUPABASE_SERVICE_ROLE_KEY: server-only sb_secret or legacy service_role. Never swap keys.
 PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVER_ONLY_SECRET_KEY

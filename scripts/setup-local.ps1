@@ -16,18 +16,18 @@ try {
   }
   if (-not (Test-Path -LiteralPath 'package-lock.json')) { throw 'Missing package-lock.json; restore the tracked lockfile first.' }
   Write-Host 'Installing locked npm dependencies...' -ForegroundColor Cyan
-  npm ci
+  npm.cmd ci
   if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
   if ($WithLocalDatabase) {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker Desktop is required for local Supabase.' }
     docker info --format '{{.ServerVersion}}'
     if ($LASTEXITCODE -ne 0) { throw 'Docker daemon is not available. Start Docker Desktop.' }
-    npx supabase start
+    npx.cmd supabase start
     if ($LASTEXITCODE -ne 0) { throw 'Supabase start failed.' }
     Write-Host 'Local database started. No database reset performed. Review migration/test instructions in the manual.' -ForegroundColor Yellow
   }
   Write-Host 'Local setup completed.' -ForegroundColor Green
-  Write-Host 'Run: npm run dev'
+  Write-Host 'Run: npm.cmd run dev'
 } finally {
   Pop-Location
 }

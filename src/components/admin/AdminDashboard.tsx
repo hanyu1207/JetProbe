@@ -3,15 +3,15 @@ const items = [
   { label: '产品分类与模板', desc: '创建分类、定义普通参数字段', href: '/admin/catalog', icon: '≡' },
 ];
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ counts }: { counts: (number | null)[] }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {['已发布产品', '待处理询价', '技术资料', '待审核申请'].map((label) => (
+        {['已发布产品', '待处理询价', '技术资料', '待审核申请'].map((label, index) => (
           <div key={label} className="rounded-xl border border-slate-200 bg-white p-5">
             <p className="text-sm text-slate-500">{label}</p>
-            <p className="mt-2 text-3xl font-semibold text-slate-300">—</p>
-            <p className="mt-1 text-xs text-slate-400">连接数据库后显示</p>
+            <p className="mt-2 text-3xl font-semibold text-slate-900">{counts[index] ?? '—'}</p>
+            <p className="mt-1 text-xs text-slate-500">{counts[index] == null ? '读取失败，请检查数据库' : '数据库实时统计'}</p>
           </div>
         ))}
       </div>

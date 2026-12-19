@@ -19,7 +19,8 @@
     "db:reset": "npx supabase db reset --local",
     "db:test": "npx supabase test db",
     "db:types": "npx supabase gen types typescript --local > src/lib/supabase/database.types.ts",
-    "test": "node --experimental-strip-types --test tests/catalog-validation.test.mjs tests/product-draft.test.mjs"
+    "test": "node --experimental-strip-types --test tests/catalog-validation.test.mjs tests/product-draft.test.mjs tests/supabase-integration.test.mjs",
+    "db:check": "node --experimental-strip-types scripts/check-dev-db.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
