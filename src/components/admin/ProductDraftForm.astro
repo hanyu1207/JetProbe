@@ -1,0 +1,41 @@
+---
+interface Props {
+ action:string;
+ categories:{id:string;name:string;is_active:boolean}[];
+ product?:any;
+ revision?:any;
+ translation?:any;
+ categoryId?:string|null;
+}
+const {action,categories,product,revision,translation,categoryId}=Astro.props;
+const value=(key:string)=>product?.[key]??'';
+const mode=product?.pricing_mode??'quote';
+const input='mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';
+---
+<form method="post" action={action} class="space-y-5">
+  <input type="hidden" name="action" value="basic"/>
+  {revision&&<><input type="hidden" name="revision_id" value={revision.id}/><input type="hidden" name="expected_updated_at" value={revision.updated_at}/></>}
+  <div class="grid gap-4 md:grid-cols-2">
+    <label class="text-sm font-medium">产品名称 *<input class={input} name="name" required maxlength="120" value={translation?.name??''} placeholder="填写已确认的产品名称"/></label>
+    <label class="text-sm font-medium">产品型号<input class={input} name="model_number" maxlength="100" value={value('model_number')}/></label>
+    <label class="text-sm font-medium">URL 标识 *<input class={input} name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="100" placeholder="lowercase-slug" value={value('slug')}/></label>
+    <label class="text-sm font-medium">工程修订号 *<input class={input} name="revision_code" required maxlength="60" value={revision?.revision_code??''} placeholder="按实际工程命名规则填写"/></label>
+    <label class="text-sm font-medium md:col-span-2">主分类<select class={input} name="category_id"><option value="" selected={!categoryId}>暂不分类</option>{categories.filter(c=>c.is_active||c.id===categoryId).map(c=><option value={c.id} selected={c.id===categoryId}>{c.name}{!c.is_active?'（已停用）':''}</option>)}</select></label>
+    <label class="text-sm font-medium md:col-span-2">产品简介<textarea class={input} name="short_description" rows="3" maxlength="1000">{translation?.short_description??''}</textarea></label>
+    <label class="text-sm font-medium md:col-span-2">详细技术说明（纯文本显示）<textarea class={input} name="description_md" rows="5" maxlength="12000">{translation?.description_md??''}</textarea></label>
+  </div>
+  <section class="border-t border-slate-200 pt-4">
+    <h3 class="font-semibold">价格展示</h3>
+    <p class="mb-3 mt-1 text-xs text-slate-500">仅填写真实参考价格；隐藏和联系询价必须清空所有金额。参考价只填单价，区间只填写上下限。</p>
+    <div class="grid gap-3 md:grid-cols-2">
+      <label class="text-sm font-medium">显示方式<select class={input} name="pricing_mode">{[['quote','联系询价'],['hidden','隐藏价格'],['indicative','参考价格'],['range','参考价格区间']].map(([k,label])=><option value={k} selected={mode===k}>{label}</option>)}</select></label>
+      <label class="text-sm font-medium">货币<input class={input} name="currency" required maxlength="3" pattern="[A-Z]{3}" value={product?.currency??'CNY'}/></label>
+      <label class="text-sm font-medium">参考价格<input class={input} name="price_amount" inputmode="decimal" maxlength="16" value={value('price_amount')}/></label>
+      <label class="text-sm font-medium">价格单位<input class={input} name="price_unit" maxlength="40" value={value('price_unit')}/></label>
+      <label class="text-sm font-medium">区间下限<input class={input} name="price_min" inputmode="decimal" maxlength="16" value={value('price_min')}/></label>
+      <label class="text-sm font-medium">区间上限<input class={input} name="price_max" inputmode="decimal" maxlength="16" value={value('price_max')}/></label>
+      <label class="text-sm font-medium md:col-span-2">说明<textarea class={input} name="price_note" rows="2" maxlength="300">{value('price_note')}</textarea></label>
+    </div>
+  </section>
+  <button class="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white" type="submit">{product?'保存基础信息':'创建设计中草稿'}</button>
+</form>

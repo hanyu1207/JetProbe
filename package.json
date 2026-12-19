@@ -4,21 +4,22 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
-    "start": "wrangler types && astro dev --host 0.0.0.0",
-    "build": "wrangler types && astro check && astro build",
-    "preview": "wrangler types && astro preview",
-    "check": "wrangler types && astro check",
-    "deploy": "wrangler types && astro build && wrangler deploy",
-    "types": "wrangler types",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "deploy": "cf deploy",
+    "types": "astro sync",
     "db:start": "npx supabase start",
     "db:stop": "npx supabase stop",
-    "db:reset": "npx supabase db reset",
+    "db:reset": "npx supabase db reset --local",
     "db:test": "npx supabase test db",
-    "db:types": "npx supabase gen types typescript --local > src/lib/supabase/database.types.ts"
+    "db:types": "npx supabase gen types typescript --local > src/lib/supabase/database.types.ts",
+    "test": "node --experimental-strip-types --test tests/catalog-validation.test.mjs tests/product-draft.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

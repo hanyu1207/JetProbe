@@ -1,36 +1,33 @@
 param(
   [switch]$WithLocalDatabase,
-  [string]$ProjectPath = 'E:\work\working\web'
+  [string]$ProjectPath = (Split-Path -Parent $PSScriptRoot)
 )
-
 $ErrorActionPreference = 'Stop'
-Set-Location $ProjectPath
-
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js is not installed.' }
-$NodeVersion = node -p "process.versions.node"
-$Parts = $NodeVersion.Split('.') | ForEach-Object { [int]$_ }
-if (($Parts[0] -lt 22) -or ($Parts[0] -eq 22 -and $Parts[1] -lt 12)) {
-  throw "Node.js 22.12+ is required. Current version: $NodeVersion"
+$ProjectPath = (Resolve-Path -LiteralPath $ProjectPath).Path
+Push-Location -LiteralPath $ProjectPath
+try {
+  if (-not (Test-Path -LiteralPath 'package.json')) { throw 'Project root must contain package.json.' }
+  if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js is not installed.' }
+  $NodeVersion = node -p "process.versions.node"
+  if ($LASTEXITCODE -ne 0) { throw 'Unable to check Node.js version.' }
+  $Parts = $NodeVersion.Split('.') | ForEach-Object { [int]$_ }
+  if (($Parts[0] -lt 22) -or ($Parts[0] -eq 22 -and (($Parts[1] -lt 23) -or ($Parts[1] -eq 23 -and $Parts[2] -lt 4)))) {
+    throw "Node.js 22.23.4+ is required. Current version: $NodeVersion"
+  }
+  if (-not (Test-Path -LiteralPath 'package-lock.json')) { throw 'Missing package-lock.json; restore the tracked lockfile first.' }
+  Write-Host 'Installing locked npm dependencies...' -ForegroundColor Cyan
+  npm ci
+  if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+  if ($WithLocalDatabase) {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker Desktop is required for local Supabase.' }
+    docker info --format '{{.ServerVersion}}'
+    if ($LASTEXITCODE -ne 0) { throw 'Docker daemon is not available. Start Docker Desktop.' }
+    npx supabase start
+    if ($LASTEXITCODE -ne 0) { throw 'Supabase start failed.' }
+    Write-Host 'Local database started. No database reset performed. Review migration/test instructions in the manual.' -ForegroundColor Yellow
+  }
+  Write-Host 'Local setup completed.' -ForegroundColor Green
+  Write-Host 'Run: npm run dev'
+} finally {
+  Pop-Location
 }
-
-Write-Host 'Installing npm dependencies...' -ForegroundColor Cyan
-npm install
-if ($LASTEXITCODE -ne 0) { throw 'npm install failed.' }
-
-Write-Host 'Generating Cloudflare Worker types...' -ForegroundColor Cyan
-npx wrangler types
-if ($LASTEXITCODE -ne 0) { throw 'wrangler types failed.' }
-
-if ($WithLocalDatabase) {
-  if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker Desktop is required for local Supabase.' }
-  Write-Host 'Starting local Supabase...' -ForegroundColor Cyan
-  npx supabase start
-  if ($LASTEXITCODE -ne 0) { throw 'Supabase start failed.' }
-  npx supabase db reset
-  if ($LASTEXITCODE -ne 0) { throw 'Supabase migration/seed failed.' }
-  npx supabase test db
-  if ($LASTEXITCODE -ne 0) { throw 'Supabase pgTAP tests failed.' }
-}
-
-Write-Host 'Local setup completed.' -ForegroundColor Green
-Write-Host 'Run: npm run dev'

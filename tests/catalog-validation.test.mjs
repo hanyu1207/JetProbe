@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCategory, parseSpecDefinition, isSameOriginPost } from '../src/lib/catalog/validation.ts';
+const form = (data) => { const f = new FormData(); for (const [k,v] of Object.entries(data)) f.set(k,v); return f; };
+const category = {name:'自定义分类',slug:'custom-fixture',sort_order:'10',is_active:'on'};
+const template = {label:'机械参数',code:'height',data_type:'number',sort_order:'0',is_active:'on',is_public:'on'};
+test('category parses and trims data',()=>assert.deepEqual(parseCategory(form({...category,name:'  自定义分类  '})),{p_id:null,p_name:'自定义分类',p_slug:'custom-fixture',p_description:null,p_sort_order:10,p_is_active:true}));
+test('category rejects malformed slug, UUID, sort and empty name',()=>{for (const bad of [{slug:'无效'},{id:'fake'},{sort_order:'1.2'},{name:'  '},{sort_order:'1000001'}]) assert.throws(()=>parseCategory(form({...category,...bad})));});
+test('global numeric template requires no category or options',()=>{const t=parseSpecDefinition(form(template));assert.equal(t.p_category_id,null);assert.equal(t.p_data_type,'number');assert.deepEqual(t.p_options,[]);assert.equal(t.p_is_required,false);});
+test('choice options are trimmed, unique, required',()=>{const t=parseSpecDefinition(form({...template,data_type:'single_select',options:'  A\nB  '}));assert.deepEqual(t.p_options,['A','B']);for(const options of ['', 'A\nA']) assert.throws(()=>parseSpecDefinition(form({...template,data_type:'multi_select',options})));});
+test('reject unknown data type, invalid internal code, unexpected choice options, invalid category id',()=>{for(const bad of [{data_type:'float'},{code:'2_bad'},{options:'A'},{category_id:'x'}]) assert.throws(()=>parseSpecDefinition(form({...template,...bad})));});
+test('POST origin must match request URL, including port',()=>{const url=new URL('https://fixture.example:4321/admin/catalog');assert.equal(isSameOriginPost('POST','https://fixture.example:4321',url),true);assert.equal(isSameOriginPost('POST','https://evil.example',url),false);assert.equal(isSameOriginPost('POST',null,url),false);assert.equal(isSameOriginPost('GET','https://fixture.example:4321',url),false);});

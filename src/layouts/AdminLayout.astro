@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 const { title = '管理后台' } = Astro.props;
+const navClass=(path:string)=>'rounded-lg px-3 py-2.5 text-sm '+((path==='/admin'?Astro.url.pathname==='/admin':Astro.url.pathname.startsWith(path))?'bg-[#1c4d72]':'hover:bg-[#1a3a55]');
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -15,12 +16,10 @@ const { title = '管理后台' } = Astro.props;
       <aside class="hidden bg-[#12283e] p-5 text-slate-100 md:flex md:flex-col">
         <a href="/admin" class="mb-7 text-sm font-extrabold tracking-widest text-white">FIXTURE ADMIN<span class="mt-1 block text-[10px] font-normal tracking-[.18em] text-slate-400">WEBSITE MANAGEMENT</span></a>
         <div class="mb-2 px-2 text-[10px] uppercase tracking-widest text-slate-400">概览</div>
-        <a href="/admin" class="rounded-lg bg-[#1c4d72] px-3 py-2.5 text-sm">▦　数据仪表盘</a>
+        <a href="/admin" class={navClass('/admin')}>▦　数据仪表盘</a>
         <div class="mb-2 mt-5 px-2 text-[10px] uppercase tracking-widest text-slate-400">产品管理</div>
-        <a href="/admin/products/new" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">▣　产品管理</a>
-        <a href="/admin/products/new#specs" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">≡　参数模板</a>
-        <a href="/admin/products/new#metrics" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">⌁　电气性能</a>
-        <a href="/admin/products/new#files" class="rounded-lg px-3 py-2.5 text-sm hover:bg-[#1a3a55]">▱　技术资料</a>
+        <a href="/admin/products" class={navClass('/admin/products')}>▣　产品管理</a>
+        <a href="/admin/catalog#categories" class={navClass('/admin/catalog')}>▤　分类与模板</a>
         <div class="mt-auto border-t border-slate-700 pt-4 text-xs text-slate-400">管理员区域 · 首版超级管理员</div>
       </aside>
       <main class="min-w-0">
@@ -28,6 +27,7 @@ const { title = '管理后台' } = Astro.props;
           <div class="text-xs text-slate-500">管理后台 / {title}</div>
           <a href="/" class="text-xs text-sky-700">查看网站 ↗</a>
         </header>
+        <nav aria-label="后台导航" class="flex flex-wrap gap-4 border-b border-slate-200 bg-white px-4 py-3 text-sm text-sky-700 md:hidden"><a href="/admin">概览</a><a href="/admin/products">产品</a><a href="/admin/catalog">分类与模板</a></nav>
         <div class="mx-auto max-w-[1220px] p-4 md:p-8"><slot /></div>
       </main>
     </div>

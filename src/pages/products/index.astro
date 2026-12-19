@@ -4,37 +4,56 @@ import ProductCard from '../../components/ProductCard.astro';
 import { createPublicSupabaseClient } from '../../lib/supabase/public';
 import { getRuntimeEnv } from '../../lib/supabase/runtime';
 
-const env = getRuntimeEnv();
-const supabase = createPublicSupabaseClient(env);
-let products: any[] = [];
-let categories: any[] = [];
-let dataConnected = false;
-if (supabase) {
-  const [productsResult, categoriesResult] = await Promise.all([
-    supabase.from('public_products').select('*').eq('locale', 'zh-CN').order('published_at', { ascending: false }),
-    supabase.from('public_categories').select('*').eq('locale', 'zh-CN').order('sort_order', { ascending: true }),
-  ]);
-  if (!productsResult.error) products = productsResult.data ?? [];
-  if (!categoriesResult.error) categories = categoriesResult.data ?? [];
-  dataConnected = !productsResult.error && !categoriesResult.error;
+const supabase=createPublicSupabaseClient(getRuntimeEnv());
+const requested=Astro.url.searchParams.get('category')??'';
+let products:any[]=[];
+let categories:any[]=[];
+let dataConnected=false;
+let unknownCategory=false;
+if(supabase){
+  const categoriesResult=await supabase.from('public_categories').select('*').eq('locale','zh-CN').order('sort_order');
+  if(!categoriesResult.error){
+    categories=categoriesResult.data??[];
+    const selected=categories.find(c=>c.slug===requested);
+    unknownCategory=Boolean(requested&&!selected);
+    if(unknownCategory){
+      Astro.response.status=404;
+      dataConnected=true;
+    }else{
+      let query=supabase.from('public_products').select('*').eq('locale','zh-CN').order('published_at',{ascending:false});
+      if(selected){
+        // Read only published-product memberships visible through the existing anon RLS policies.
+        const membership=await supabase.from('product_categories').select('product_id').eq('category_id',selected.id);
+        if(!membership.error){
+          const ids=(membership.data??[]).map(row=>row.product_id);
+          if(ids.length){
+            const response=await query.in('id',ids);
+            if(!response.error){products=response.data??[];dataConnected=true;}
+          }else dataConnected=true;
+        }
+      }else{
+        const response=await query;
+        if(!response.error){products=response.data??[];dataConnected=true;}
+      }
+    }
+  }
 }
 ---
 <BaseLayout title="产品中心｜测试夹具企业官网" description="查看测试夹具产品及其技术规格。">
   <main class="container section">
     <div class="breadcrumb">首页 / 产品中心</div>
-    <div class="section__head"><div><h2>产品中心</h2><p>产品分类由后台维护，不在前端代码中固定。</p></div></div>
-    {categories.length > 0 && (
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
-        {categories.map((category) => <span class="tag">{category.name}</span>)}
-      </div>
-    )}
-    {products.length > 0 ? (
-      <div class="product-grid">{products.map((product) => <ProductCard product={product} />)}</div>
-    ) : (
-      <div class="empty-state">
-        <strong style="display:block;color:var(--navy);font-size:16px;margin-bottom:5px">暂时没有已发布产品</strong>
-        <span>{dataConnected ? '产品完成设计和资料审核后，可在管理后台创建并发布。' : '当前未连接 Supabase，或尚未配置公开产品数据。'}</span>
-      </div>
-    )}
+    <div class="section__head"><div><h2>产品中心</h2><p>浏览已发布产品与技术规格。</p></div></div>
+    {categories.length>0&&<nav aria-label="产品分类" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+      <a href="/products" aria-current={!requested?'page':undefined} class={!requested?'button':'category-link'}>全部产品</a>
+      {categories.map(category=><a href={'/products?category='+encodeURIComponent(category.slug)} aria-current={requested===category.slug?'page':undefined} class={requested===category.slug?'button':'category-link'}>{category.name}</a>)}
+    </nav>}
+    {unknownCategory?<div class="empty-state"><strong>未找到该分类</strong><p><a href="/products">查看全部产品</a></p></div>:products.length>0?<div class="product-grid">{products.map(product=><ProductCard product={product}/>)}</div>:<div class="empty-state">
+      <strong style="display:block;color:var(--navy);font-size:16px;margin-bottom:5px">{dataConnected?'暂时没有已发布产品':supabase?'无法读取产品数据':'产品资料准备中'}</strong>
+      <span>{dataConnected?'待真实产品完成设计及审核后发布。':supabase?'请稍后重试。':'暂未连接产品数据源。'}</span>
+    </div>}
   </main>
 </BaseLayout>
+<style>
+.category-link{display:inline-flex;align-items:center;padding:10px 16px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--navy);background:#fff}
+.category-link:hover{border-color:var(--blue);color:var(--blue)}
+</style>

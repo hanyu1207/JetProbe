@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ComponentProps } from 'react';
 import { createBrowserClient } from '@supabase/ssr';
 
 type Props = { supabaseUrl: string; supabaseAnonKey: string };
@@ -10,7 +10,7 @@ export default function AdminLogin({ supabaseUrl, supabaseAnonKey }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const handleSubmit: NonNullable<ComponentProps<'form'>['onSubmit']> = async (event) => {
     event.preventDefault();
     setBusy(true);
     setMessage('');
@@ -23,7 +23,7 @@ export default function AdminLogin({ supabaseUrl, supabaseAnonKey }: Props) {
       setMessage(error instanceof Error ? error.message : '登录失败，请检查账号配置。');
       setBusy(false);
     }
-  }
+  };
 
   if (!supabaseUrl || !supabaseAnonKey) {
     return <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">尚未配置 Supabase URL 和 Publishable/Anon Key。请先配置本地 `.dev.vars`。</div>;

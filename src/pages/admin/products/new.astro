@@ -1,8 +1,31 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import ProductEditor from '../../../components/admin/ProductEditor';
+import ProductDraftForm from '../../../components/admin/ProductDraftForm.astro';
+import {productService,adminActor,getCategories,workflowError} from '../../../lib/products/server';
+import {parseProductDraft,ProductInputError} from '../../../lib/products/validation';
+import {isSameOriginPost} from '../../../lib/catalog/validation';
+export const prerender=false;
+Astro.response.headers.set('Cache-Control','no-store');
+let categories:Awaited<ReturnType<typeof getCategories>>=[];
+let error='',loadError=false;
+const service=productService();
+if(Astro.request.method==='POST'){
+  if(!isSameOriginPost('POST',Astro.request.headers.get('origin'),Astro.url))return new Response('Forbidden',{status:403});
+  const actor=await adminActor(Astro,service);
+  if(!actor)return new Response('Forbidden',{status:403});
+  try{
+    const form=await Astro.request.formData();
+    if(form.get('action')!=='basic')throw new ProductInputError('未知操作');
+    const result=await service.rpc('admin_save_product_draft',{p_actor:actor,p_product_id:null,p_revision_id:null,p_expected_updated_at:null,p_product:parseProductDraft(form)});
+    if(result.error){error=workflowError(result.error);Astro.response.status=400;}
+    else if(typeof result.data==='string')return Astro.redirect('/admin/products/'+encodeURIComponent(result.data),303);
+    else{error='服务器未返回产品 ID，请检查产品列表。';Astro.response.status=500;}
+  }catch(e){error=e instanceof ProductInputError?e.message:'保存失败，请检查开发数据库。';Astro.response.status=400;}
+}
+try{categories=await getCategories(service)}catch{loadError=true}
 ---
 <AdminLayout title="新增产品">
-  <div class="mb-6"><h1 class="text-2xl font-bold text-slate-900">新增产品</h1><p class="mt-1 text-sm text-slate-500">维护产品基础信息、普通参数、电气性能、测试记录和技术文件。</p></div>
-  <ProductEditor client:load />
+  <div class="mb-5"><a href="/admin/products" class="text-sm text-sky-700">返回产品列表</a><h1 class="mt-2 text-2xl font-bold text-slate-900">创建产品草稿</h1><p class="mt-1 text-sm text-slate-500">填写真实基础信息和初始工程修订。创建后再按模板录入参数。</p></div>
+  {error&&<p role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{error} 未保存的内容请重新检查。</p>}
+  {loadError?<p role="alert" class="rounded-lg bg-amber-50 p-4">分类数据加载失败，请检查开发数据库。</p>:<section class="rounded-xl border border-slate-200 bg-white p-5"><ProductDraftForm action="/admin/products/new" categories={categories}/></section>}
 </AdminLayout>

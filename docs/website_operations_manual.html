@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测试夹具官网｜开发与维护手册</title>
+<style>
+:root{color-scheme:light;--ink:#14273a;--muted:#53677b;--line:#dbe4ec;--blue:#136e9a;--paper:#fff;--bg:#f3f6f9;--warn:#8d500d}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font:15px/1.8 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink)}a{color:var(--blue)}header{background:#10283c;color:#fff;padding:38px max(24px,calc((100% - 1200px)/2))}header h1{font-size:clamp(25px,4vw,40px);line-height:1.25;margin:8px 0 12px}header p{color:#c4d5e2;margin:0;max-width:900px}.meta{font-size:13px;letter-spacing:.02em;color:#b7d4e2}.shell{max-width:1260px;margin:0 auto;display:grid;grid-template-columns:245px minmax(0,1fr);gap:26px;padding:28px 23px 55px}nav{position:sticky;top:20px;align-self:start;border:1px solid var(--line);background:#fff;border-radius:12px;padding:18px;max-height:calc(100vh - 40px);overflow:auto}nav strong{display:block;margin-bottom:8px}nav a{display:block;text-decoration:none;font-size:13px;padding:5px 3px;border-bottom:1px solid #edf1f5}main{min-width:0}section{padding:25px 28px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:18px;scroll-margin-top:20px}h2{font-size:23px;line-height:1.4;margin:0 0 13px}h3{margin:21px 0 7px;font-size:17px}p{margin:8px 0}ul,ol{padding-left:1.6em}li{margin:4px 0}code{font-family:Consolas,Monaco,monospace;font-size:.92em;background:#e9eff4;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.cmd{position:relative;margin:12px 0;background:#132c41;border-radius:8px;overflow:hidden}.cmd .bar{display:flex;align-items:center;justify-content:space-between;color:#c1d4e1;font-size:12px;background:#20384b;padding:5px 11px}.cmd button{color:#dfeef8;border:1px solid #577388;background:transparent;border-radius:5px;padding:3px 9px;cursor:pointer}.cmd pre{margin:0;padding:14px 16px;color:#e9f4fc;line-height:1.65;font:13px/1.65 Consolas,Monaco,monospace;overflow:auto;white-space:pre}.note,.warning,.ok{border-left:4px solid var(--blue);padding:11px 14px;background:#eaf4f9;border-radius:0 7px 7px 0;margin:11px 0}.warning{border-color:#dd942f;background:#fff6e8;color:#78440b}.ok{border-color:#238b6b;background:#e9f6f1;color:#1e664d}.small{font-size:13px;color:var(--muted)}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.65;margin:10px 0}th,td{border:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left}th{background:#eef3f7}td:first-child{font-weight:600} .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:9px;padding:15px}.card h3{margin:0 0 5px}.status{display:inline-block;border-radius:5px;padding:1px 7px;font-size:12px;font-weight:650;background:#eaf1f5;color:#36576d}.verified{background:#dff2e9;color:#196448}.pending{background:#ffefd4;color:#86510b}footer{text-align:center;padding:15px;color:#637688;font-size:13px}@media(max-width:800px){.shell{display:block;padding:15px}nav{position:static;max-height:none;margin-bottom:15px}nav a{display:inline-block;margin-right:8px}section{padding:20px 16px}.grid{grid-template-columns:1fr}}@media print{body{background:white;color:#111}header{background:white;color:#111;padding:15px 0;border-bottom:2px solid #333}header p,.meta{color:#444}.shell{display:block;padding:0;max-width:none}nav,.cmd button{display:none}section{padding:14px 0;border:none;border-bottom:1px solid #ddd;break-inside:auto}.cmd{background:#f6f6f6;border:1px solid #ccc;break-inside:avoid}.cmd .bar{background:#eee;color:#333}.cmd pre{color:#222;white-space:pre-wrap}h2,h3{break-after:avoid}.note,.warning,.ok{color:#111}a{color:#333}}
+</style>
+</head>
+<body>
+<header><div class="meta">TEST FIXTURE WEBSITE · PROJECT OPERATIONS</div><h1>开发、部署与日常维护手册</h1><p>从 GitHub 下载代码，到任意电脑启动网站、同步开发成果、维护数据库和发布正式站点。</p><p class="meta" style="margin-top:16px">文档 V0.3.1 · 2026-12-19 · Windows PowerShell 优先 · 基线：JetProbe main 7f61796 · Astro 7.5.2</p></header>
+<div class="shell">
+<nav aria-label="目录"><strong>快速导航</strong>
+<a href="#quick">01 · 日常打开网站</a><a href="#environment">02 · 首次配置电脑</a><a href="#move">03 · 更换目录或电脑</a><a href="#git">04 · GitHub 同步与回退</a><a href="#config">05 · 环境变量与密钥</a><a href="#modes">06 · 开发、测试、生产</a><a href="#database">07 · Supabase 数据库</a><a href="#admin">08 · 后台内容维护</a><a href="#commands">09 · 命令速查</a><a href="#troubleshoot">10 · 故障排查</a><a href="#release">11 · 发布与恢复</a><a href="#rules">12 · 文档更新规则</a><a href="#history">13 · 更新记录与来源</a>
+</nav>
+<main>
+<section id="quick"><h2>01 · 日常打开网站</h2><div class="ok"><strong>已经验证：</strong>原电脑在 <code>E:\work\working\web</code> 执行 <code>npm.cmd run dev</code>，Astro 7.5.2 正常启动；首页与产品中心返回 HTTP 200。GitHub <a href="https://github.com/hanyu1207/JetProbe">hanyu1207/JetProbe</a> main 提交 7f61796 已检查并下载；负责人已报告 V0.3 本地测试 14/14 通过；astro check 首次报告 3 个错误和 2 个弃用提示。V0.3.1 修复已制作，等待原电脑复测，尚未确认推送。</div>
+<p class="note"><strong>Windows PowerShell：</strong>此手册的终端命令优先使用 <code>npm.cmd</code> 和 <code>npx.cmd</code>，避免 npm.ps1 被执行策略阻止；不需要永久修改系统执行策略。macOS/Linux 使用 <code>npm</code> 和 <code>npx</code>。如确需运行项目的 PowerShell 脚本，可在确认脚本可信后在当前窗口执行 <code>Set-ExecutionPolicy -Scope Process Bypass</code>，关闭窗口即失效。</p><h3>原电脑每天启动（没有新代码）</h3><div class="cmd"><div class="bar">PowerShell <button type="button">复制</button></div><pre>cd E:\work\working\web
+npm.cmd run dev</pre></div><p>打开 <a href="http://localhost:4321/">http://localhost:4321/</a>。实际地址以终端 <code>Local</code> 一行为准。如果端口变化，使用新端口。不要关闭运行中的 PowerShell；按 Ctrl+C 可停止服务。</p>
+<div class="grid"><div class="card"><h3>仅查看网站</h3><p>无需数据库即可预览基础页面与空状态。没有配置数据库时，不会出现真实产品。</p></div><div class="card"><h3>管理产品</h3><p>必须连接已迁移、已配置的 Supabase 开发项目，并使用已授权管理员账号。分类、模板及初始产品草稿/发布流程已有 V0.3 待集成代码；真实数据库保存、完整构建及权限测试尚未验证。</p></div></div>
+<p class="note">localhost 就是当前电脑，而不是 GitHub 或公网服务器。他人无法在自己的电脑输入你的 localhost 来访问你电脑上的站点。</p></section>
+<section id="environment"><h2>02 · 新电脑首次配置</h2><ol><li>安装 Git、Node.js（真实 lockfile 的 Astro 7.5.2 要求 ≥22.23.4；推荐 Node 24，与 CI 一致）、浏览器及代码编辑器（如 VS Code）。Windows 使用 PowerShell。</li><li>私有仓库需被授权访问，使用 GitHub 受支持的凭据登录方式。不要在命令或聊天里粘贴访问令牌。</li><li>确认环境版本。</li></ol>
+<div class="cmd"><div class="bar">检查环境 <button type="button">复制</button></div><pre>git --version
+node -v
+npm.cmd -v</pre></div>
+<p>仓库地址已确认为 GitHub hanyu1207/JetProbe（原电脑可用 <code>git remote -v</code> 查看）。将下一段中的目录替换为实际值；仓库恢复私有后须先获得授权。</p>
+<div class="cmd"><div class="bar">克隆并启动（目标文件夹应不存在或为空） <button type="button">复制</button></div><pre>git clone https://github.com/hanyu1207/JetProbe.git D:\projects\fixture-web
+cd D:\projects\fixture-web
+npm.cmd ci
+npm.cmd run dev</pre></div>
+<p><code>npm.cmd ci</code> 使用已提交的 <code>package-lock.json</code>，保持依赖一致。如果远端没有 lockfile，先让维护者在确认兼容版本的情况下运行 <code>npm.cmd install</code>，验证后提交 lockfile；不要每台电脑各自生成不同依赖版本。安装时间取决于网络。</p>
+<p>如果后续要录入真实数据，按第 05、07 节配置本机开发密钥。仅看公开空页面可以暂不配置。Docker Desktop 只在使用完整本地 Supabase 时需要。</p></section>
+<section id="move"><h2>03 · 换文件夹、换电脑</h2><h3>同一台电脑换路径</h3><p>推荐在新路径重新 clone，而不是直接复制所有内容；先确认旧目录的工作已提交并推送。未提交的改动应先整理备份或提交分支。</p>
+<div class="cmd"><div class="bar">已克隆到新位置后 <button type="button">复制</button></div><pre>cd D:\projects\fixture-web
+npm.cmd ci
+npm.cmd run dev</pre></div>
+<p>相对路径从项目根目录计算。<code>package.json</code>、<code>cloudflare.config.ts</code>、<code>src</code> 都应在同一项目根目录。<strong>V0.3 的 setup-local.ps1 已改为通过脚本自身路径确定根目录，执行 npm.cmd ci，不再自动 reset 或生成旧版 Wrangler types。</strong> 新版脚本需先应用补丁，尚未在 Windows 实机执行。</p>
+<h3>可选：新版 Windows 初始化脚本</h3><div class="cmd"><div class="bar">应用 V0.3 后（仅配置本地网站） <button type="button">复制</button></div><pre>Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\setup-local.ps1</pre></div><p>可选 <code>-WithLocalDatabase</code> 仅启动已安装、已运行的 Docker 本地 Supabase；不自动清库。</p><h3>换另一台电脑</h3><p>按第 02 节重新 clone，重新安装依赖，独立配置该设备的开发环境变量。不要跨电脑复制 <code>node_modules</code>、<code>dist</code>、缓存、生产密钥。Supabase 云端数据不会因换电脑自动删除；代码仓库不等于数据库备份。</p></section>
+<section id="git"><h2>04 · GitHub 同步与代码维护</h2><h3>下载我们新增的代码</h3><div class="cmd"><div class="bar">先检查、再同步 <button type="button">复制</button></div><pre>git status
+git branch --show-current
+git remote -v
+git fetch origin
+git pull --ff-only</pre></div><p>在当前分支已配置上游、没有未提交改动时执行 pull。若提示冲突、diverged 或未配置上游，先停下来检查，不要强制覆盖。确认此次提交是否改变 package.json、package-lock.json 或迁移文件：</p>
+<div class="cmd"><div class="bar">安全的常规更新流程 <button type="button">复制</button></div><pre># 停止旧 dev 服务：Ctrl+C
+npm.cmd ci
+npm.cmd run dev</pre></div><p>如果只有界面代码变化且 dev 服务仍运行，开发服务器可能自动刷新；依赖、配置、环境变量变化后最好停止并重启。新增迁移不能只靠 npm 命令，另按第 07 节处理。</p>
+<h3>本次 V0.3 增量补丁（以 7f61796 为基线）</h3><p>下载补丁到 Downloads。它已包含 V0.2 分类补丁，请不要先重复应用 V0.2。确认 Git 工作区干净，实际 HEAD 为 7f61796 或已审过的兼容提交；如已复制旧手册或修改了相同文件，先核对内容，不强制覆盖。</p><div class="cmd"><div class="bar">创建独立分支；只在检查成功时应用 <button type="button">复制</button></div><pre>git status --short
+git rev-parse --short HEAD
+git switch -c feature/product-drafts-v03
+$patch = Join-Path $HOME 'Downloads\JetProbe_v0.3_update.patch'
+git apply --check $patch
+if ($LASTEXITCODE -eq 0) { git apply $patch }
+git status --short</pre></div><p>检查失败时停止，保留现有改动。补丁包含本 HTML，无需另复制同名文件。检查通过后，运行 npm.cmd ci、npm.cmd test、npm.cmd run check、npm.cmd run build。仅在相关检查和数据库测试通过后考虑提交。</p>
+<h3>V0.3.1 类型检查修复（已应用 V0.3 的电脑）</h3><p>这是针对 V0.3 的增量修复，不要再次应用 V0.3 主补丁，也无需新建分支、重装依赖、重置数据库或改动密钥。先停止开发服务器，确认正在原来的 V0.3 开发分支。下载修复补丁至 Downloads。</p><div class="cmd"><div class="bar">先检查，成功后才应用 <button type="button">复制</button></div><pre>cd E:\work\working\web
+git branch --show-current
+git status --short
+$patch = Join-Path $HOME 'Downloads\JetProbe_v0.3.1_typecheck_fix.patch'
+git apply --check $patch
+if ($LASTEXITCODE -eq 0) {
+    git apply $patch
+}</pre></div><p>如出现补丁冲突，保留现有文件，提交报错内容，不要强制覆盖。应用成功后逐项运行：</p><div class="cmd"><div class="bar">本地质量检查 <button type="button">复制</button></div><pre>npm.cmd test
+npm.cmd run check
+npm.cmd run build</pre></div><p>目标为 14 项单元测试通过、类型检查 0 errors、构建成功。只有实际复测通过才提交或推送。之后再连接 Supabase 开发库，验证管理员登录、权限和真实产品录入。</p><h3>自己修改代码并上传</h3><div class="cmd"><div class="bar">使用独立分支（提交前逐项确认变更） <button type="button">复制</button></div><pre>git status
+git switch -c feature/my-change
+# 修改代码、测试、更新维护文档
+git diff
+git add docs/website_operations_manual.html
+# 继续按实际改动逐个 git add 文件
+git diff --cached
+git commit -m "docs: update website operations manual"
+git push -u origin feature/my-change</pre></div><p>示例提交仅添加手册；开发功能时把相应源文件、测试及新迁移一起添加。通过 GitHub Pull Request 审核后合并，不要求每次重新建立仓库。</p>
+<h3>看历史与恢复</h3><div class="cmd"><div class="bar">只读检查 <button type="button">复制</button></div><pre>git log --oneline -10
+git show --stat HEAD
+git diff</pre></div><p>已发布的错误提交优先在新分支用 <code>git revert &lt;commit&gt;</code> 创建反向提交并审核。数据库迁移、文件数据和线上部署不会因 Git 回退自动撤销。不要随意使用 <code>git reset --hard</code>、<code>git push --force</code>。</p>
+</section>
+<section id="config"><h2>05 · 环境变量与密钥</h2><p>仅在需要连接开发数据库时执行，先确认没有现有文件。</p><div class="cmd"><div class="bar">生成本地配置模板 <button type="button">复制</button></div><pre>if (-not (Test-Path .dev.vars)) {
+  Copy-Item .dev.vars.example .dev.vars
+}
+notepad .dev.vars
+git check-ignore .dev.vars</pre></div><p>将模板的占位值替换成真实开发项目值；不使用某项功能就留空或注释对应行，不要把假项目 URL 当成真实配置。</p>
+<div class="table-wrap"><table><thead><tr><th>变量</th><th>用途</th><th>注意事项</th></tr></thead><tbody><tr><td>PUBLIC_SUPABASE_URL</td><td>开发项目 API URL</td><td>可公开</td></tr><tr><td>PUBLIC_SUPABASE_ANON_KEY</td><td>发布型 / anon key</td><td>可公开，但依赖 RLS</td></tr><tr><td>SUPABASE_SERVICE_ROLE_KEY</td><td>服务端特权访问</td><td>绝不进入客户端、日志或 Git</td></tr><tr><td>TURNSTILE_SECRET_KEY</td><td>表单防滥用服务端校验</td><td>仅服务端</td></tr><tr><td>PUBLIC_TURNSTILE_SITE_KEY</td><td>前端验证控件</td><td>正式表单接入后配置</td></tr></tbody></table></div>
+<div class="warning">不分享或上传真实 .dev.vars、.env、本地密钥备份。读取旧版本 .gitignore 时确认还覆盖 .dev.vars.*（例外为示例模板）。如果密钥已提交，立即撤销/轮换，并处理 Git 历史；删除当前文件不等于泄漏已解决。</div>
+<div class="warning">GitHub 7f61796 中已提交 .cloudflare/state/ 本地缓存，可能包含日志或开发数据。V0.3 已忽略整个 .cloudflare/，但已跟踪文件必须另执行 <code>git rm -r --cached --ignore-unmatch .cloudflare</code>（不会删除本地文件）。先停止开发服务，检查 Git staged 列表再提交；如果存在秘密数据，应恢复仓库私有、轮换密钥并另行审查历史清理，不在补丁中复制缓存数据。</div><p>Cloudflare 正式环境通过对应项目的变量/Secrets 管理配置。当前手工创建的 <code>cloudflare.config.ts</code> 仅验证了本地启动，正式绑定和生产部署尚未验证。</p></section>
+<section id="modes"><h2>06 · 开发、测试、生产环境</h2><div class="grid"><div class="card"><h3>本地开发</h3><p><code>npm.cmd run dev</code>，支持自动刷新，使用开发 Supabase 或无数据库空页面。</p></div><div class="card"><h3>集成测试</h3><p>独立开发/测试 Supabase 项目，测试迁移、权限、上传、真实数据展示。</p></div><div class="card"><h3>构建预览</h3><p>检查发布产物，不是正式部署。新版 Cloudflare 构建与预览脚本待完成迁移与验证。</p></div><div class="card"><h3>正式生产</h3><p>正式域名、独立生产库、正式 Secrets、受控发布和回滚。目前未上线验证。</p></div></div>
+<p>多人协作可以分别启动本地服务，也可以授权连接同一开发数据库；禁止拿生产库做随意测试。正式上线后，产品内容维护不应要求开发者启动本地代码。</p></section>
+<section id="database"><h2>07 · Supabase 数据库维护</h2><h3>数据库不是源代码仓库</h3><p>Git 保存表结构和迁移 SQL、应用代码。Supabase 保存产品数据、管理员账户、客户询价、文件元数据和 Storage 对象。Git pull 不会自动同步或备份数据库内容。V0.3 迁移顺序：202612160001_initial_schema.sql → 202612190001_catalog_admin.sql → 202612190002_product_drafts.sql。尚未通过实际数据库测试。</p>
+<h3>推荐流程：独立云端开发项目</h3><ol><li>先建立专用 Supabase 开发项目，不直接连接生产数据库。</li><li>由维护者核对 CLI 版本、迁移文件、备份和目标项目 ID。优先在本地容器验证迁移及 RLS，再应用到开发项目。</li><li>验证公开数据和管理员登录、文件权限以及记录关联。</li></ol>
+<p>以下为待采用的 CLI 操作，先固定兼容 CLI 版本并确认目标后执行；不属于日常启动命令。</p><div class="cmd"><div class="bar">连接开发项目并预览迁移（替换项目 ID；勿连接生产库） <button type="button">复制</button></div><pre>npx.cmd supabase login
+npx.cmd supabase link --project-ref YOUR_DEV_PROJECT_REF
+npx.cmd supabase migration list --linked
+npx.cmd supabase db push --dry-run</pre></div><p>检查预览、备份、确认目标与迁移内容后，才执行 <code>npx.cmd supabase db push</code>。不要用 reset 去更新云端数据。未确认是否需要种子数据前，不添加 --include-seed。初始 Schema 需先在可丢弃库中测试。</p>
+<h3>可选：Windows Docker 本地数据库（待验证）</h3><p>安装并启动 Docker Desktop，再执行：</p><div class="cmd"><div class="bar">启动与查看本地状态 <button type="button">复制</button></div><pre>docker info
+npx.cmd supabase start
+npx.cmd supabase status</pre></div><div class="warning"><strong>破坏性命令：</strong><code>npx.cmd supabase db reset --local</code> 会删除本地数据库现有数据，并重建迁移/种子。只在确认是可丢弃的测试库后使用。禁止使用 --linked、--remote、--db-url 执行重置。不要将此命令加入日常安装流程。</div>
+<div class="cmd"><div class="bar">仅限可丢弃的本地测试库 <button type="button">复制</button></div><pre>npx.cmd supabase db reset --local
+npx.cmd supabase test db
+npx.cmd supabase stop</pre></div>
+<h3>新增数据库功能时</h3><p>用新的时间戳迁移文件，不改已经应用过的历史迁移；同时增加约束/触发器/RLS 及 pgTAP 测试。更新后先测试再部署。管理员账号必须由授权负责人在 Supabase Auth 中创建，再按审核过的流程加入管理员名单；普通注册用户不是管理员。</p></section>
+<section id="admin"><h2>08 · 后台内容维护指南（功能开发中）</h2><p>后台入口 <a href="http://localhost:4321/admin">/admin</a>；未连接数据库将跳转登录，尚不能录入真实数据。</p>
+<div class="note"><strong>V0.2 增量开发：</strong>分类/参数模板后台代码已形成独立补丁，尚未合入远端或通过数据库集成测试。合入后，配置开发数据库、应用新迁移 <code>202612190001_catalog_admin.sql</code>，使用已授权管理员访问 <a href="http://localhost:4321/admin/catalog">/admin/catalog</a>。展开新增分类或新增参数模板，填写并保存，刷新检查持久化；前台 <code>/products?category=slug</code> 按启用分类筛选。类型、编码、所属分类、单位和选项创建后锁定；需要改语义时新建定义。当前只支持新建顶层分类，保留已有父级，不支持层级编辑。停用及改变公开性可能影响已发布页面。</div>
+<div class="note"><strong>V0.3 草稿工作流：</strong>应用两个新增迁移并验证后，进入 <a href="http://localhost:4321/admin/products">/admin/products</a> → 新建草稿（真实名称、slug、修订号）→ 选择主分类 → 保存基础信息 → 按模板录入普通技术参数 → 提交待发布。待发布仍不对外展示，不能编辑；可退回设计中。确认资料审核且必填完整后才点击正式发布。已发布首个工程修订为只读；后续工程新修订尚待开发。产品列表仅展示最近 200 项。本轮没有实际产品数据，也没有连接真实开发库或正式发布产品。</div>
+<p>以下表格包括目标范围与后续待开发功能；数据库实际操作尚未验收。</p>
+<div class="table-wrap"><table><thead><tr><th>维护事项</th><th>目标操作</th><th>验收要点</th></tr></thead><tbody>
+<tr><td>动态分类与模板</td><td>增加分类 → 为分类或全局定义参数、类型、单位、排序、是否公开</td><td>不写死产品类别；停用旧定义前检查已有数据</td></tr>
+<tr><td>机械及普通参数</td><td>选择分类 → 填写文本、数字、布尔值、范围、日期、选项等</td><td>类型与单位匹配，空值不编造</td></tr>
+<tr><td>电气性能规格</td><td>定义插入损耗、回波损耗、阻抗等指标和目标/限值</td><td>明确频率范围、S 参数符号约定、参考平面、单位；目标≠实测</td></tr>
+<tr><td>测试验证曲线</td><td>选择产品版本 → 录入仪器、校准、测试条件 → 附真实曲线/数据</td><td>关联测试记录；TDR 结果注明阻抗、时间或距离单位、传播参数；先标记审核状态</td></tr>
+<tr><td>技术资料</td><td>选择文件类型 → 上传 PDF、Touchstone 或去嵌入模型，记录版本和适用条件</td><td>公开文件、申请获取、内部文件分开；申请获取不能暴露真实路径或可直链对象</td></tr>
+<tr><td>产品状态</td><td>设计中 = 草稿；待发布 = 完成资料后待审核；已发布 = 正式对外</td><td>V0.3 使用 draft + review_requested_at 表达待发布；已发布工程版本锁定，后续新修订操作待开发</td></tr>
+<tr><td>参考价格</td><td>选择隐藏、询价、参考价或区间</td><td>只有确定真实标准产品价格才公开</td></tr></tbody></table></div>
+<p>产品尚在设计优化期，第一版不虚构产品类型、照片、实测数值、规格或价格。完成后台后，日常内容更新原则上不改源代码；变更数据模型或功能才需要开发。</p></section>
+<section id="commands"><h2>09 · 命令速查表</h2>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>什么时候用</th><th>执行状态/风险</th></tr></thead><tbody>
+<tr><td><code>npm.cmd run dev</code></td><td>日常启动</td><td><span class="status verified">原电脑已验证</span></td></tr>
+<tr><td><code>Ctrl+C</code></td><td>停止当前运行的服务</td><td>只停止程序</td></tr>
+<tr><td><code>npm.cmd ci</code></td><td>首次 clone 或 pull 后重装一致依赖</td><td>需要已提交并匹配的 lockfile；重建 node_modules</td></tr>
+<tr><td><code>npm.cmd install</code></td><td>有意新增/更新依赖</td><td>可能改变 lockfile，验证后提交</td></tr>
+<tr><td><code>git status</code> / <code>git remote -v</code></td><td>检查当前改动及远端</td><td>只读</td></tr>
+<tr><td><code>git pull --ff-only</code></td><td>下载当前分支最新版本</td><td>仅快进；冲突则停止</td></tr>
+<tr><td><code>npm.cmd test</code></td><td>V0.3 分类及产品草稿输入校验（Node 24 推荐）</td><td><span class="status verified">14/14 已通过</span> 不是数据库集成测试</td></tr><tr><td><code>npm.cmd audit</code></td><td>检查依赖安全报告</td><td>只读报告；勿盲目 --force</td></tr>
+<tr><td><code>npm.cmd run check</code></td><td>类型与诊断检查</td><td><span class="status pending">V0.3 首测失败，V0.3.1 待复测</span> 3 个类型错误，2 个弃用提示</td></tr>
+<tr><td><code>npm.cmd run build</code></td><td>生成构建产物</td><td><span class="status pending">待验证</span> 不上传</td></tr>
+<tr><td><code>npm.cmd run preview</code></td><td>构建后预览</td><td><span class="status pending">待验证</span> 以新版适配器行为为准</td></tr>
+<tr><td><code>npm.cmd run deploy</code></td><td>正式部署 Cloudflare</td><td><span class="status pending">未验证，暂勿执行</span> 涉及线上变更</td></tr>
+<tr><td><code>npx.cmd supabase db push --dry-run</code></td><td>预览远端数据库迁移</td><td>先核实目标项目</td></tr>
+<tr><td><code>npx.cmd supabase db reset --local</code></td><td>重建可丢弃测试库</td><td><strong>删除本地数据</strong></td></tr>
+</tbody></table></div>
+<p class="note">V0.3 已统一 npm scripts：dev/start = astro dev；check = astro check；build = astro build；preview = astro preview；types = astro sync（不是 Worker 类型生成）；deploy = cf deploy。新的 Cloudflare 类型会在 dev/build 生成，原 worker-configuration.d.ts 暂留。CI 改用 Node 24 与 npm.cmd ci；Astro 完整构建尚未验证。正式部署暂勿执行。</p></section>
+<section id="troubleshoot"><h2>10 · 常见问题与处理</h2>
+<div class="table-wrap"><table><thead><tr><th>现象</th><th>先做什么</th></tr></thead><tbody>
+<tr><td>npm.ps1 / PSSecurityException</td><td>直接改用 <code>npm.cmd</code> 或 <code>npx.cmd</code>。无需重装 Node.js 或永久放宽 PowerShell 执行策略。</td></tr><tr><td>V0.3 AstroCookies.getAll / TS7006</td><td>应用 V0.3.1 类型检查增量修复。修正 Supabase 请求 Cookie 读取、测试结果和附件类型，另处理 React 表单弃用提示。按第 04 节执行三项复测。</td></tr><tr><td>localhost 打不开</td><td>确认终端未退出并显示 ready；查询实际端口；浏览器访问终端地址。若服务已报错，先处理最后一段 ERROR。</td></tr>
+<tr><td>找不到 package.json</td><td><code>Get-Location</code> 和 <code>Get-ChildItem</code>，进入含 package.json 的目录。</td></tr>
+<tr><td>npm.cmd ci 报 lockfile 不一致</td><td>确认分支与提交，不删除 lockfile 强行重装。维护者统一更新依赖并验证后提交。</td></tr>
+<tr><td>Found wrangler.jsonc but no cloudflare.config.ts</td><td>确认 checkout 的提交含新版配置及 cf 依赖；不要继续依赖旧版 Wrangler 启动。原电脑已修复。</td></tr>
+<tr><td>esbuild/workerd postinstall pending</td><td>目前成功运行，没有因此阻塞。只有运行实际报缺少二进制时，审查来源及脚本，再按当前 npm 文档针对需要的依赖授权；不批准所有脚本。</td></tr>
+<tr><td>Docker Desktop is required</td><td>这只影响完整本地 Supabase。只看网站时不用带 -WithLocalDatabase；新版 setup-local.ps1 不带 -WithLocalDatabase 即可。</td></tr>
+<tr><td>登录失败或跳转 admin/login</td><td>检查 URL/公开 key、管理员白名单、数据库迁移、浏览器会话、目标项目。不要绕过管理员鉴权。</td></tr>
+<tr><td>产品为空</td><td>未连接数据库、没有 published 产品、工程版本未发布、分类未激活或查询出错；先区分空状态和错误。</td></tr>
+<tr><td>Git 拒绝推送/合并冲突</td><td>git status、git fetch、git log；保留本地改动，在分支上处理；不要强推。</td></tr>
+</tbody></table></div>
+<h3>提交故障报告（不要展示密钥）</h3><div class="cmd"><div class="bar">收集版本和 Git 信息 <button type="button">复制</button></div><pre>Get-Location
+node -v
+npm.cmd -v
+git branch --show-current
+git rev-parse --short HEAD
+npm.cmd ls astro @astrojs/cloudflare cf
+git status --short</pre></div><p>提供操作步骤、实际命令和报错末尾，隐藏数据库密钥、访问令牌、客户信息以及含认证信息的 URL。</p></section>
+<section id="release"><h2>11 · 发布、备份与恢复</h2><ol><li>在功能分支开发，确认类型检查、构建、测试通过；文档更新一起提交。</li><li>在独立测试环境确认首页、产品详情、管理员权限、公开/申请/内部文件、客户表单。</li><li>确认生产数据库备份、迁移兼容、存储对象备份方案、环境变量和 Cloudflare 绑定全部正确。</li><li>审核 PR；线上部署前记录当前生产 commit、数据库迁移版本及回滚方案。</li><li>部署后验证域名访问、错误率及匿名权限。不能把 localhost 正常视为生产上线正常。</li></ol><div class="warning">当前没有已验证的生产发布流程。即使 npm.cmd run deploy 已切换为 cf deploy，暂勿直接运行，不向真实生产数据库执行未经审核的 SQL。Cloudflare 新版 CLI 和 Supabase 迁移方案完成测试后再将正式命令写入文档。</div>
+<p>日常备份分四部分：GitHub 源代码与 lockfile；数据库备份；Storage 文件备份；独立安全管理的生产密钥。客户询价等个人信息应受访问权限保护，不随源码传播。</p></section>
+<section id="rules"><h2>12 · 持续更新规范</h2><p>维护手册固定在 <code>docs/website_operations_manual.html</code>，可直接双击离线打开，无需启动网站。将 README 中增加入口。开发者每次修改命令、环境配置、数据库或后台功能时，同一提交更新手册。不是自动监听 GitHub 的后台服务；需要每次合作开发时明确完成更新。</p>
+<div class="table-wrap"><table><thead><tr><th>变更类型</th><th>必须同步的文档内容</th></tr></thead><tbody><tr><td>依赖/构建工具</td><td>最低 Node 版本、npm 脚本、lockfile、首次安装、CI 检查</td></tr><tr><td>环境变量</td><td>示例配置、公开/秘密分类、缺少配置表现</td></tr><tr><td>数据库</td><td>新迁移文件名、目标环境、备份、权限测试、回滚方案</td></tr><tr><td>产品后台</td><td>入口、实际操作步骤、状态限制、错误处理</td></tr><tr><td>故障解决</td><td>报错关键字、已验证处理步骤、适用版本</td></tr><tr><td>发布</td><td>实际构建及部署命令、发布前检查、回滚说明</td></tr></tbody></table></div>
+<p>每次修改增记版本、日期、Git commit（可用时）、验证环境、已知限制、未验证项。只有实际执行成功的结果才标记为已验证。</p></section>
+<section id="history"><h2>13 · 版本记录与参考</h2><div class="table-wrap"><table><thead><tr><th>版本</th><th>日期</th><th>变化与证据</th></tr></thead><tbody><tr><td>V0.1</td><td>2026-12-19</td><td>原电脑 Astro 7.5.2 启动、首页及 /products 返回 200（负责人提供的终端日志）；负责人确认推送远端。新增跨电脑、Git、环境变量、数据库及故障排查说明。当前远端 commit 未核验，正式构建、数据库、部署未验证。</td></tr><tr><td>V0.2</td><td>2026-12-19</td><td>在原 V1.1 源码上增加分类、普通参数模板与分类筛选增量补丁；6 项 Node 测试通过，新增 16 项 pgTAP 待运行。未检出或推送远端，未验证真实后台保存、构建或生产部署。新增迁移 202612190001_catalog_admin.sql。</td></tr><tr><td>V0.3</td><td>2026-12-19</td><td>已核实 JetProbe main 7f61796，应用 V0.2 并增加产品草稿、模板值、待发布与初始发布；新增 202612190002_product_drafts.sql。npm.cmd test 14/14 通过；新增分类 16 项及草稿 19 项 pgTAP 待验证。修复 Node 最低版本、CI、启动脚本与缓存忽略。npm.cmd ci 离线缺少缓存，未运行 Astro 完整构建；未推送、未连接真实开发库、未部署。</td></tr><tr><td>V0.3.1</td><td>2026-12-19</td><td>根据原电脑 14/14 通过、Astro check 3 errors / 2 hints 的反馈：Cookie 从请求头读取，写回仍走 Astro Cookie API；补齐测试运行、结果、附件和文件类型；处理 React 表单事件弃用提示；Windows 命令改用 .cmd。无依赖和数据库迁移变化。修复后本地 Node 单元测试再次 14/14 通过；原电脑完整类型检查、构建、真实登录与数据库测试待复测。</td></tr></tbody></table></div><h3>官方参考（遇到版本变化应重新核对）</h3><ul><li><a href="https://docs.astro.build/en/guides/integrations-guide/cloudflare/">Astro · Cloudflare integration</a></li><li><a href="https://developers.cloudflare.com/cf/wrangler/migrate/">Cloudflare · Wrangler 配置迁移</a></li><li><a href="https://docs.npmjs.com/cli/commands/npm-ci">npm · npm.cmd ci</a></li><li><a href="https://git-scm.com/docs/git-pull">Git · git pull</a></li><li><a href="https://supabase.com/docs/guides/auth/server-side/creating-a-client">Supabase · SSR Cookie 客户端接入（Astro）</a></li><li><a href="https://supabase.com/docs/guides/local-development">Supabase · Local Development & CLI</a></li><li><a href="https://supabase.com/docs/reference/cli/introduction">Supabase · CLI reference</a></li></ul></section>
+</main></div>
+<footer>测试夹具官网项目 · 维护手册 V0.3.1 · 保留实际版本验证记录</footer>
+<script>
+document.querySelectorAll('.cmd button').forEach(button=>button.addEventListener('click',async()=>{const pre=button.closest('.cmd').querySelector('pre');try{await navigator.clipboard.writeText(pre.textContent);button.textContent='已复制';setTimeout(()=>button.textContent='复制',1400)}catch{const range=document.createRange();range.selectNodeContents(pre);const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent='已选中，请 Ctrl+C';setTimeout(()=>button.textContent='复制',2200)}}));
+</script>
+</body></html>

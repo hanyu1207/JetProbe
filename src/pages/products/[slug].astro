@@ -7,21 +7,61 @@ export const prerender = false;
 const slug = Astro.params.slug ?? '';
 const env = getRuntimeEnv();
 const supabase = createPublicSupabaseClient(env);
+
+// Fields used by the public test and file views; nullable columns match the schema.
+type PublicTestRun = {
+  id: string;
+  title: string;
+  test_type: string;
+  tested_at: string | null;
+  summary: string | null;
+};
+type PublicTestResult = {
+  id: string;
+  test_run_id: string;
+  metric_code: string | null;
+  result_kind: 'scalar' | 'range' | 'pass_fail' | 'text' | 'curve';
+  value_numeric: number | null;
+  min_value: number | null;
+  max_value: number | null;
+  value_text: string | null;
+  passed: boolean | null;
+  unit: string | null;
+};
+type PublicResultFile = {
+  test_result_id: string;
+  product_file_id: string;
+  artifact_role: string;
+};
+type PublicProductFile = {
+  id: string;
+  title: string;
+  access_level: 'public' | 'request';
+  file_category: string;
+  file_category_label: string | null;
+  file_format: string | null;
+  mime_type: string | null;
+  size_bytes: number | null;
+};
 let product: any = null;
+let productReadError = false;
 let revision: any = null;
 let specs: any[] = [];
 let performanceSpecs: any[] = [];
-let testRuns: any[] = [];
-let testResults: any[] = [];
-let resultFiles: any[] = [];
-let files: any[] = [];
+let testRuns: PublicTestRun[] = [];
+let testResults: PublicTestResult[] = [];
+let resultFiles: PublicResultFile[] = [];
+let files: PublicProductFile[] = [];
 let media: any[] = [];
 let mediaItems: any[] = [];
 const connected = Boolean(supabase);
 
 if (supabase) {
   const productResult = await supabase.from('public_products').select('*').eq('slug', slug).eq('locale', 'zh-CN').maybeSingle();
+  productReadError = Boolean(productResult.error);
   product = productResult.data;
+  if (productReadError) Astro.response.status = 503;
+  else if (!product) Astro.response.status = 404;
   if (product) {
     const revisionResult = await supabase.from('public_product_revisions').select('*').eq('product_id', product.id).eq('is_current', true).maybeSingle();
     revision = revisionResult.data;
@@ -62,8 +102,11 @@ const testRunsWithResults = testRuns.map((run) => ({
       ...result,
       attachments: resultFiles
         .filter((attachment) => attachment.test_result_id === result.id)
-        .map((attachment) => ({ ...attachment, file: files.find((file) => file.id === attachment.product_file_id) }))
-        .filter((attachment) => Boolean(attachment.file)),
+        .flatMap((attachment) => {
+          const file = files.find((item) => item.id === attachment.product_file_id);
+          // Skip attachments without an accessible file in the public view.
+          return file ? [{ ...attachment, file }] : [];
+        }),
     })),
 }));
 
@@ -79,9 +122,10 @@ function formatSpecValue(spec: any) {
   if (spec.value_text !== null && spec.value_text !== undefined) return spec.value_text;
   if (spec.value_number !== null && spec.value_number !== undefined) return spec.value_number;
   if (spec.value_boolean !== null && spec.value_boolean !== undefined) return spec.value_boolean ? '是' : '否';
+  if (Array.isArray(spec.value_json)) return spec.value_json.join("、");
   if (spec.value_json !== null && spec.value_json !== undefined) return JSON.stringify(spec.value_json);
   if (spec.value_date) return spec.value_date;
-  if (spec.value_min !== null && spec.value_max !== null) return `${spec.value_min} – ${spec.value_max}`;
+  if (spec.value_min != null && spec.value_max != null) return `${spec.value_min} – ${spec.value_max}`;
   return '—';
 }
 
@@ -98,7 +142,7 @@ function formatRequirement(item: any) {
   <main class="container section">
     <div class="breadcrumb"><a href="/">首页</a> / <a href="/products">产品中心</a> / {product?.name ?? slug}</div>
     {!product ? (
-      <div class="empty-state"><strong style="display:block;color:var(--navy);font-size:17px;margin-bottom:5px">未找到已发布产品</strong><span>{connected ? '产品不存在、尚未发布，或当前访问版本不可公开。' : 'Supabase 尚未配置，无法读取产品数据。'}</span></div>
+      <div class="empty-state"><strong style="display:block;color:var(--navy);font-size:17px;margin-bottom:5px">未找到已发布产品</strong><span>{productReadError ? '暂时无法读取产品数据，请稍后重试。' : connected ? '产品不存在、尚未发布，或当前访问版本不可公开。' : 'Supabase 尚未配置，无法读取产品数据。'}</span></div>
     ) : (
       <>
         <div class="section__head">
@@ -116,7 +160,7 @@ function formatRequirement(item: any) {
           </div>
           <div class="detail-card">
             <h2>产品概述</h2><p class="muted">{product.short_description || '产品介绍待补充。'}</p>
-            {displayPrice && <div class="notice">{displayPrice}</div>}
+            {displayPrice && <div class="notice">{displayPrice}{(product.pricing_mode === 'indicative' || product.pricing_mode === 'range') && product.price_unit ? ` / ${product.price_unit}` : ''}{product.price_note && <div>{product.price_note}</div>}</div>}
             {product.description_md && <div style="margin-top:14px;white-space:pre-wrap">{product.description_md}</div>}
           </div>
         </div>
