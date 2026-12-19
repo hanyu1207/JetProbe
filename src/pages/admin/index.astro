@@ -1,11 +1,21 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import AdminDashboard from '../../components/admin/AdminDashboard';
+import { productService } from '../../lib/products/server';
+export const prerender = false;
+const service = productService();
+const results = await Promise.all([
+  service.from('products').select('id', { count: 'exact', head: true }).eq('status', 'published'),
+  service.from('inquiries').select('id', { count: 'exact', head: true }).in('status', ['new', 'processing']),
+  service.from('product_files').select('id', { count: 'exact', head: true }),
+  service.from('file_access_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+]);
+const counts = results.map((result) => result.error ? null : result.count);
 ---
 <AdminLayout title="数据仪表盘">
   <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div><h1 class="text-2xl font-bold text-slate-900">数据仪表盘</h1><p class="mt-1 text-sm text-slate-500">查看产品、技术资料和客户询价的管理概况。</p></div>
     <a href="/admin/products/new" class="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white">＋ 新增产品</a>
   </div>
-  <AdminDashboard client:load />
+  <AdminDashboard counts={counts} />
 </AdminLayout>

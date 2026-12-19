@@ -3,17 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 import type { APIContext } from 'astro';
 import { getRuntimeEnv, type RuntimeEnv } from './runtime';
 
-function requirePublicConfig(env: RuntimeEnv) {
-  if (!env.PUBLIC_SUPABASE_URL || !env.PUBLIC_SUPABASE_ANON_KEY) {
-    throw new Error('Supabase public environment variables are not configured.');
-  }
-}
+import { classifySupabaseKey, getPublicConfig, supabaseOrigin } from './config';
 
 export function createUserServerClient(context: Pick<APIContext, 'cookies' | 'request'>) {
   const env = getRuntimeEnv();
-  requirePublicConfig(env);
+  const config = getPublicConfig(env);
+  if (!config) throw new Error('Supabase public environment variables are invalid or missing.');
 
-  return createServerClient(env.PUBLIC_SUPABASE_URL!, env.PUBLIC_SUPABASE_ANON_KEY!, {
+  return createServerClient(config.url, config.key, {
     cookies: {
       getAll() {
         // Astro exposes individual cookies, not a getAll() method.
@@ -30,11 +27,13 @@ export function createUserServerClient(context: Pick<APIContext, 'cookies' | 're
 }
 
 export function createServiceSupabaseClient(env: RuntimeEnv) {
-  if (!env.PUBLIC_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+  const url = supabaseOrigin(env.PUBLIC_SUPABASE_URL);
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key || classifySupabaseKey(key) !== 'server') {
     throw new Error('Supabase server-only environment variables are not configured.');
   }
 
-  return createClient(env.PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient(url, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

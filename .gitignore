@@ -14,3 +14,7 @@ Thumbs.db
 coverage/
 playwright-report/
 test-results/
+
+# Supabase CLI local link/cache; never commit project credentials or transient state.
+supabase/.temp/
+supabase/.branches/

@@ -2,7 +2,16 @@
 import '../../styles/global.css';
 import AdminLogin from '../../components/admin/AdminLogin';
 import { getRuntimeEnv } from '../../lib/supabase/runtime';
-const env = getRuntimeEnv();
+import { getPublicConfig } from '../../lib/supabase/config';
+const config = getPublicConfig(getRuntimeEnv());
+const notices: Record<string, string> = {
+  'not-authorized': '此账号未获管理员授权，请联系网站负责人。',
+  configuration: '管理员服务尚未配置或数据库连接失败，请运行数据库自检。',
+  'logout-failed': '退出失败，请重试。',
+};
+const errorCode = Astro.url.searchParams.get('error') ?? '';
+const notice = Object.prototype.hasOwnProperty.call(notices, errorCode) ? notices[errorCode] : '';
+const signedOut = Astro.url.searchParams.get('signed-out') === '1';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -12,7 +21,9 @@ const env = getRuntimeEnv();
       <div class="mb-7"><div class="text-sm font-extrabold tracking-widest text-slate-900">FIXTURE ADMIN</div><div class="mt-1 text-xs tracking-widest text-slate-500">WEBSITE MANAGEMENT</div></div>
       <h1 class="text-2xl font-bold text-slate-900">管理员登录</h1>
       <p class="mb-6 mt-2 text-sm text-slate-500">仅授权管理员可以访问网站管理后台。</p>
-      <AdminLogin client:load supabaseUrl={env.PUBLIC_SUPABASE_URL ?? ''} supabaseAnonKey={env.PUBLIC_SUPABASE_ANON_KEY ?? ''} />
+      {notice && <div role="alert" class="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{notice}</div>}
+      {signedOut && <p role="status" class="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">已安全退出当前会话。</p>}
+      <AdminLogin client:load supabaseUrl={config?.url ?? ''} supabaseAnonKey={config?.key ?? ''} />
       <a href="/" class="mt-6 inline-block text-xs text-sky-700">← 返回网站首页</a>
     </main>
   </body>

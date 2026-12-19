@@ -1,4 +1,5 @@
 import { env } from 'cloudflare:workers';
+import { getPublicConfig } from './config';
 
 export type RuntimeEnv = {
   PUBLIC_SUPABASE_URL?: string;
@@ -13,5 +14,5 @@ export function getRuntimeEnv(): RuntimeEnv {
 }
 
 export function hasPublicSupabaseConfig(runtimeEnv: RuntimeEnv): boolean {
-  return Boolean(runtimeEnv.PUBLIC_SUPABASE_URL && runtimeEnv.PUBLIC_SUPABASE_ANON_KEY);
+  return Boolean(getPublicConfig(runtimeEnv));
 }

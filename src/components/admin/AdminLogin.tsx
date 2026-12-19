@@ -19,14 +19,14 @@ export default function AdminLogin({ supabaseUrl, supabaseAnonKey }: Props) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       window.location.assign('/admin');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : '登录失败，请检查账号配置。');
+    } catch {
+      setMessage('登录失败，请检查邮箱、密码、账号确认状态及数据库连接。');
       setBusy(false);
     }
   };
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    return <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">尚未配置 Supabase URL 和 Publishable/Anon Key。请先配置本地 `.dev.vars`。</div>;
+    return <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">Supabase URL 或公开密钥未配置、格式不正确，或密钥类型不匹配。请检查本地 .dev.vars 并运行 npm.cmd run db:check。</div>;
   }
 
   return (
