@@ -1,0 +1,89 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import CategoryForm from '../../components/admin/CategoryForm.astro';
+import SpecDefinitionForm from '../../components/admin/SpecDefinitionForm.astro';
+import { createServiceSupabaseClient, createUserServerClient } from '../../lib/supabase/server';
+import { getRuntimeEnv } from '../../lib/supabase/runtime';
+import { parseCategory, parseSpecDefinition, isSameOriginPost, CatalogInputError } from '../../lib/catalog/validation';
+
+export const prerender=false;
+Astro.response.headers.set('Cache-Control','no-store');
+const service=createServiceSupabaseClient(getRuntimeEnv());
+let errorMessage='';
+let saveMessage='';
+if(Astro.request.method==='POST'){
+  if(!isSameOriginPost('POST',Astro.request.headers.get('origin'),Astro.url)){
+    return new Response('Forbidden',{status:403,headers:{'Cache-Control':'no-store'}});
+  }
+  // Defense in depth in addition to the /admin middleware: never trust a submitted admin identifier.
+  const auth=createUserServerClient(Astro);
+  const {data:{user},error:authError}=await auth.auth.getUser();
+  if(authError||!user) return new Response('Unauthorized',{status:401});
+  const admin=await service.from('admin_users').select('user_id').eq('user_id',user.id).eq('is_active',true).maybeSingle();
+  if(admin.error||!admin.data) return new Response('Forbidden',{status:403});
+  try{
+    const form=await Astro.request.formData();
+    const action=form.get('action');
+    const result=action==='category'
+      ? await service.rpc('admin_save_category',parseCategory(form))
+      : action==='spec'
+        ? await service.rpc('admin_save_spec_definition',parseSpecDefinition(form))
+        : null;
+    if(!result) throw new CatalogInputError('未知操作');
+    if(result.error){
+      errorMessage=result.error.code==='23505'?'编码或 URL 标识已存在，请换一个。':result.error.code==='22023'?'数据库拒绝该修改，请检查分类、类型和字段。':result.error.code==='PGRST202'?'当前数据库尚未应用分类管理迁移。':'保存失败，请检查开发数据库配置及迁移。';
+      Astro.response.status=400;
+    }else{
+      return Astro.redirect('/admin/catalog?saved='+action,303);
+    }
+  }catch(error){
+    errorMessage=error instanceof CatalogInputError?error.message:'提交失败，请检查输入。';
+    Astro.response.status=400;
+  }
+}else if(Astro.url.searchParams.get('saved')==='category'){
+  saveMessage='分类已保存。';
+}else if(Astro.url.searchParams.get('saved')==='spec'){
+  saveMessage='参数模板已保存。';
+}
+const [categoriesResponse,specsResponse]=await Promise.all([
+  service.from('categories').select('id,slug,parent_id,sort_order,is_active,category_translations(locale,name,description)').order('sort_order').order('slug'),
+  service.from('spec_definitions').select('id,category_id,code,data_type,default_unit,options,sort_order,is_required,is_public,is_active,spec_definition_translations(locale,label,description)').order('sort_order').order('code'),
+]);
+const loadError=Boolean(categoriesResponse.error||specsResponse.error);
+const categories=(categoriesResponse.data??[]).map(item=>{
+  const zh=(item.category_translations??[]).find((row:{locale:string;name:string;description:string|null})=>row.locale==='zh-CN');
+  return {...item,name:zh?.name??item.slug,description:zh?.description??null};
+});
+const specs=(specsResponse.data??[]).map(item=>{
+  const zh=(item.spec_definition_translations??[]).find((row:{locale:string;label:string;description:string|null})=>row.locale==='zh-CN');
+  return {...item,label:zh?.label??item.code,description:zh?.description??null};
+});
+---
+<AdminLayout title="产品分类与参数模板">
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">产品分类与参数模板</h1>
+    <p class="mt-1 text-sm text-slate-500">管理分类及全局、分类专属的技术参数定义。无需预设第一款产品分类。</p>
+  </header>
+  {errorMessage&&<p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p>}
+  {saveMessage&&<p role="status" class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{saveMessage}</p>}
+  {loadError?<div role="alert" class="rounded-lg bg-amber-50 p-5 text-sm text-amber-900">无法读取分类或参数表。请先确认开发数据库已应用初始迁移，暂不开放编辑。</div>:<>
+    <div class="mb-5 grid gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-sm text-slate-500">分类</p><strong class="block text-3xl">{categories.length}</strong><p class="text-xs text-slate-500">已启用 {categories.filter(c=>c.is_active).length}</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-sm text-slate-500">参数模板</p><strong class="block text-3xl">{specs.length}</strong><p class="text-xs text-slate-500">全局通用 {specs.filter(s=>s.category_id===null).length}</p></div>
+    </div>
+    <div class="space-y-6">
+      <section id="categories" class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-lg font-semibold">产品分类</h2>
+        <p class="mb-4 text-sm text-slate-500">分类创建、修改和停用；本阶段新增为顶层分类，已有层级关系保留。</p>
+        <details class="mb-4 rounded-lg border border-sky-200 bg-sky-50 p-4"><summary class="cursor-pointer font-semibold text-sky-800">＋ 新增分类</summary><div class="mt-4"><CategoryForm/></div></details>
+        {categories.length?categories.map(item=><details class="mb-2 rounded-lg border border-slate-200 p-4"><summary class="cursor-pointer font-medium">{item.name} <span class="ml-2 text-xs text-slate-500">{item.slug} · {item.is_active?'启用':'停用'}</span></summary><div class="mt-4"><CategoryForm item={item}/></div></details>):<p class="text-sm text-slate-500">暂无分类，待实际品类确定后新增。</p>}
+      </section>
+      <section id="templates" class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-lg font-semibold">普通技术参数模板</h2>
+        <p class="mb-4 text-sm text-slate-500">支持文本、数值、布尔、单选、多选、范围、日期与 URL。电气性能限值和实测数据将独立管理。</p>
+        <details class="mb-4 rounded-lg border border-sky-200 bg-sky-50 p-4"><summary class="cursor-pointer font-semibold text-sky-800">＋ 新增参数模板</summary><div class="mt-4"><SpecDefinitionForm categories={categories}/></div></details>
+        {specs.length?specs.map(item=><details class="mb-2 rounded-lg border border-slate-200 p-4"><summary class="cursor-pointer font-medium">{item.label} <span class="ml-2 text-xs text-slate-500">{item.code} · {item.category_id?categories.find(c=>c.id===item.category_id)?.name??'分类':'全局'} · {item.is_active?'启用':'停用'}</span></summary><div class="mt-4"><SpecDefinitionForm categories={categories} item={item}/></div></details>):<p class="text-sm text-slate-500">暂无参数模板，按真实产品需求添加。</p>}
+      </section>
+    </div>
+  </>}
+</AdminLayout>

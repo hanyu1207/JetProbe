@@ -1,8 +1,6 @@
 const items = [
-  { label: '产品管理', desc: '创建产品、维护参数、发布或归档', href: '/admin/products/new', icon: '▣' },
-  { label: '参数模板', desc: '按产品类别维护普通参数字段', href: '/admin/products/new#specs', icon: '≡' },
-  { label: '电气性能指标', desc: '维护插入损耗、TDR 等候选指标', href: '/admin/products/new#metrics', icon: '⌁' },
-  { label: '技术资料', desc: '管理 Datasheet、S 参数和模型文件', href: '/admin/products/new#files', icon: '▱' },
+  { label: '产品管理', desc: '创建产品草稿、维护普通参数及发布审核', href: '/admin/products', icon: '▣' },
+  { label: '产品分类与模板', desc: '创建分类、定义普通参数字段', href: '/admin/catalog', icon: '≡' },
 ];
 
 export default function AdminDashboard() {
@@ -26,7 +24,7 @@ export default function AdminDashboard() {
           {items.map((item) => <a key={item.label} href={item.href} className="rounded-lg border border-slate-200 p-4 transition hover:border-sky-300 hover:bg-sky-50"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-sky-100 text-lg text-sky-800">{item.icon}</span><div><h3 className="font-semibold text-slate-900">{item.label}</h3><p className="text-xs text-slate-500">{item.desc}</p></div></div></a>)}
         </div>
       </div>
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong>实施提示：</strong>当前是项目骨架界面。产品 CRUD、首页模块编辑、文件审核和询价处理 API 将在数据库迁移验证通过后逐项接入。</div>
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><strong>实施提示：</strong>分类、普通参数模板和初始产品草稿入口已增加。电气性能、测试资料、后续工程修订及询价处理仍待接入；请先验证开发数据库迁移。</div>
     </div>
   );
 }

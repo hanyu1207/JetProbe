@@ -1,0 +1,23 @@
+-- Run ONLY against a disposable Supabase development database after applying both migrations.
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=extensions,public,auth,storage;
+select plan(16);
+select ok(not has_table_privilege('anon','public.categories','INSERT'),'anon cannot insert categories');
+select ok(not has_table_privilege('authenticated','public.categories','UPDATE'),'authenticated cannot directly edit categories');
+select ok(not has_table_privilege('anon','public.spec_definitions','INSERT'),'anon cannot insert templates');
+select ok(not has_table_privilege('authenticated','public.spec_definitions','UPDATE'),'authenticated cannot directly edit templates');
+select ok(not has_function_privilege('anon','public.admin_save_category(uuid,text,text,text,integer,boolean)','EXECUTE'),'anonymous cannot save category');
+select ok(not has_function_privilege('authenticated','public.admin_save_category(uuid,text,text,text,integer,boolean)','EXECUTE'),'browser users cannot write category via RPC');
+select ok(has_function_privilege('service_role','public.admin_save_category(uuid,text,text,text,integer,boolean)','EXECUTE'),'server-only category RPC allowed');
+select ok(not has_function_privilege('anon','public.admin_save_spec_definition(uuid,uuid,text,public.spec_value_type,text,text,text,jsonb,integer,boolean,boolean,boolean)','EXECUTE'),'anonymous cannot save template');
+select ok(not has_function_privilege('authenticated','public.admin_save_spec_definition(uuid,uuid,text,public.spec_value_type,text,text,text,jsonb,integer,boolean,boolean,boolean)','EXECUTE'),'browser users cannot save template');
+select ok(has_function_privilege('service_role','public.admin_save_spec_definition(uuid,uuid,text,public.spec_value_type,text,text,text,jsonb,integer,boolean,boolean,boolean)','EXECUTE'),'server-only template RPC allowed');
+select lives_ok($$select public.admin_save_category(null,'测试分类','test-catalog-pgtap',null,20,true)$$,'category created atomically');
+select is((select ct.name from public.category_translations ct join public.categories c on c.id=ct.category_id where c.slug='test-catalog-pgtap' and ct.locale='zh-CN'),'测试分类','translation recorded with category');
+select lives_ok($$select public.admin_save_category((select id from public.categories where slug='test-catalog-pgtap'),'测试分类修改','test-catalog-pgtap',null,20,false)$$,'category can be deactivated without deletion');
+select lives_ok($$select public.admin_save_spec_definition(null,null,'test_catalog_pgtap','single_select','测试选项',null,null,'["A","B"]',10,false,true,true)$$,'global choice template created');
+select throws_ok($$select public.admin_save_spec_definition((select id from public.spec_definitions where code='test_catalog_pgtap'),null,'changed_code','single_select','测试',null,null,'["A","B"]',10,false,true,true)$$,'22023','Specification identity, type, unit and options are immutable','template semantics cannot be changed in place');
+select throws_ok($$select public.admin_save_spec_definition(null,null,'test_catalog_duplicate','multi_select','测试',null,null,'["A","A"]',10,false,true,true)$$,'22023','Invalid specification options','duplicate choices rejected');
+select * from finish();
+rollback;

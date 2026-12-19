@@ -1,0 +1,31 @@
+---
+interface Props {action:string;revision:any;templates:any[];values:any[]}
+const {action,revision,templates,values}=Astro.props;
+const byId=new Map(values.map(v=>[v.spec_definition_id,v]));
+const input='mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';
+function text(v:unknown){return v===null||v===undefined?'':String(v)}
+---
+<form method="post" action={action} class="space-y-4">
+  <input type="hidden" name="action" value="specs"/>
+  <input type="hidden" name="revision_id" value={revision.id}/>
+  <input type="hidden" name="expected_updated_at" value={revision.updated_at}/>
+  {templates.map(d=>{
+    const v=byId.get(d.id),key='spec_'+d.id;
+    const opts=Array.isArray(d.options)?d.options.filter((x:unknown)=>typeof x==='string'):[];
+    return <fieldset class="rounded-lg border border-slate-200 p-4">
+      <legend class="px-1 text-sm font-semibold">{d.label}{d.is_required?' · 发布必填':''}</legend>
+      <p class="mb-2 text-xs text-slate-500">{d.code}{d.category_id?' · 分类专属':' · 全局'}{d.default_unit?' · '+d.default_unit:''}{!d.is_public?' · 内部参数':''}</p>
+      {d.description&&<p class="mb-2 text-sm text-slate-600">{d.description}</p>}
+      {d.data_type==='range'?<div class="grid grid-cols-2 gap-3">
+        <label class="text-sm">下限<input name={key+'_min'} inputmode="decimal" class={input} value={text(v?.value_min)}/></label>
+        <label class="text-sm">上限<input name={key+'_max'} inputmode="decimal" class={input} value={text(v?.value_max)}/></label>
+      </div>:d.data_type==='boolean'?<label class="block text-sm">参数值<select name={key} class={input}><option value="" selected={v?.value_boolean===null||v?.value_boolean===undefined}>未填写</option><option value="true" selected={v?.value_boolean===true}>是</option><option value="false" selected={v?.value_boolean===false}>否</option></select></label>:
+      d.data_type==='single_select'?<label class="block text-sm">参数值<select name={key} class={input}><option value="" selected={!v?.value_text}>未填写</option>{opts.map((o:string)=><option value={o} selected={v?.value_text===o}>{o}</option>)}</select></label>:
+      d.data_type==='multi_select'?<div class="flex flex-wrap gap-4 text-sm">{opts.map((o:string)=><label><input type="checkbox" name={key} value={o} checked={Array.isArray(v?.value_json)&&v.value_json.includes(o)}/> {o}</label>)}</div>:
+      d.data_type==='text'?<label class="block text-sm">参数值<textarea class={input} name={key} maxlength="2000" rows="2">{text(v?.value_text)}</textarea></label>:
+      <label class="block text-sm">参数值<input class={input} name={key} type={d.data_type==='date'?'date':d.data_type==='url'?'url':'text'} inputmode={d.data_type==='number'?'decimal':undefined} value={text(d.data_type==='number'?v?.value_number:d.data_type==='date'?v?.value_date:v?.value_text)}/></label>}
+    </fieldset>;
+  })}
+  <p class="text-xs text-slate-500">留空表示未填写，保存后会清除该模板的旧参数值。草稿可以不完整；提交审核及发布时检查必填参数。</p>
+  <button type="submit" class="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white">保存普通技术参数</button>
+</form>

@@ -1,0 +1,110 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ProductDraftForm from '../../../components/admin/ProductDraftForm.astro';
+import ProductSpecForm from '../../../components/admin/ProductSpecForm.astro';
+import {productService,adminActor,getCategories,workflowError} from '../../../lib/products/server';
+import {isUuid,parseWorkflow,parseProductDraft,parseSpecValues,ProductInputError} from '../../../lib/products/validation';
+import {isSameOriginPost} from '../../../lib/catalog/validation';
+export const prerender=false;
+Astro.response.headers.set('Cache-Control','no-store');
+const id=Astro.params.id??'';
+if(!isUuid(id))return new Response('Product not found',{status:404});
+const service=productService();
+const [productResult,revisionsResult,membershipsResult]=await Promise.all([
+ service.from('products').select('*,product_translations(locale,name,short_description,description_md)').eq('id',id).maybeSingle(),
+ service.from('product_revisions').select('*').eq('product_id',id).order('created_at',{ascending:false}),
+ service.from('product_categories').select('category_id,is_primary').eq('product_id',id),
+]);
+let loadError=Boolean(productResult.error||revisionsResult.error||membershipsResult.error);
+const p=productResult.data;
+const revisions=revisionsResult.data??[];
+const r=revisions.find((item:any)=>item.is_current)??revisions[0];
+const membership=membershipsResult.data??[];
+const categoryIds=new Set(membership.map((item:any)=>item.category_id));
+const primary=membership.find((item:any)=>item.is_primary)?.category_id??null;
+const translation=p?.product_translations?.find((t:any)=>t.locale==='zh-CN');
+let categories:Awaited<ReturnType<typeof getCategories>>=[];
+let templates:any[]=[],values:any[]=[];
+if(p&&r&&!loadError){
+  try{
+    categories=await getCategories(service);
+    const [defs,vals]=await Promise.all([
+      service.from('spec_definitions').select('id,category_id,code,data_type,default_unit,options,sort_order,is_required,is_public,is_active,spec_definition_translations(locale,label,description)').eq('is_active',true).order('sort_order').order('code'),
+      service.from('product_spec_values').select('*').eq('product_revision_id',r.id),
+    ]);
+    if(defs.error||vals.error)throw new Error('读取参数失败');
+    templates=(defs.data??[]).filter((d:any)=>d.category_id===null||categoryIds.has(d.category_id)).map((d:any)=>{
+      const zh=d.spec_definition_translations?.find((t:any)=>t.locale==='zh-CN');
+      return {...d,label:zh?.label??d.code,description:zh?.description??null};
+    });
+    values=vals.data??[];
+  }catch{loadError=true}
+}
+const supported=Boolean(p&&r&&p.status==='draft'&&r.status==='draft'&&revisions.length===1);
+const pending=Boolean(r?.review_requested_at&&p?.status==='draft');
+const editable=supported&&!pending;
+const state=p?.status==='published'?'已发布':p?.status==='archived'?'已归档':pending?'待发布':'设计中';
+const path='/admin/products/'+id;
+const missing=templates.filter(d=>d.is_required&&!values.some(v=>v.spec_definition_id===d.id));
+const inactiveValues=values.filter(v=>!templates.some(d=>d.id===v.spec_definition_id));
+let error='';
+if(Astro.request.method==='POST'){
+  if(!isSameOriginPost('POST',Astro.request.headers.get('origin'),Astro.url))return new Response('Forbidden',{status:403});
+  const actor=await adminActor(Astro,service);
+  if(!actor)return new Response('Forbidden',{status:403});
+  if(!p||!r||loadError)return new Response('Draft data unavailable',{status:409});
+  try{
+    if(!supported)throw new ProductInputError('当前只支持尚未发布的首个工程修订');
+    const form=await Astro.request.formData();
+    const expected=parseWorkflow(form,id);
+    if(expected.p_revision_id!==r.id)throw new ProductInputError('工程修订已改变，请刷新页面');
+    const args={p_actor:actor,...expected};
+    const action=form.get('action');
+    let result;
+    if(action==='basic'){
+      if(!editable)throw new ProductInputError('先退回设计中再编辑');
+      result=await service.rpc('admin_save_product_draft',{...args,p_product:parseProductDraft(form)});
+    }else if(action==='specs'){
+      if(!editable)throw new ProductInputError('先退回设计中再编辑');
+      result=await service.rpc('admin_save_draft_specs',{...args,p_values:parseSpecValues(form,templates)});
+    }else if(action==='review'||action==='reopen'||action==='publish'){
+      if(action==='publish'&&form.get('confirm_publish')!=='on')throw new ProductInputError('请确认发布将使产品公开');
+      result=await service.rpc('admin_transition_initial_product',{...args,p_action:action});
+    }else throw new ProductInputError('未知操作');
+    if(result.error){error=workflowError(result.error);Astro.response.status=result.error.code==='40001'?409:400;}
+    else return Astro.redirect(path,303);
+  }catch(e){error=e instanceof ProductInputError?e.message:'操作失败，请检查开发数据库。';Astro.response.status=400;}
+}
+if(!p&&!loadError)Astro.response.status=404;
+---
+<AdminLayout title={translation?.name??'产品编辑'}>
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div><a href="/admin/products" class="text-sm text-sky-700">返回产品列表</a><h1 class="mt-2 text-2xl font-bold">{translation?.name??'产品详情维护'}</h1>{p&&<p class="mt-1 text-sm text-slate-500">URL: {p.slug} · 工程修订 {r?.revision_code??'未创建'}</p>}</div>
+    {p&&<span class="rounded-lg bg-sky-100 px-3 py-2 text-sm font-semibold text-sky-800">{state}</span>}
+  </div>
+  {error&&<p role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{error} 未保存的内容请重新检查。</p>}
+  {loadError?<p role="alert" class="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">数据加载失败。请核对 V0.3 迁移与开发数据库权限。</p>:!p?<p class="rounded-lg bg-white p-5">产品不存在。</p>:!r?<p class="rounded-lg bg-white p-5">没有工程修订，需由管理员修复数据。</p>:<>
+    <div class="mb-5 flex flex-wrap gap-2 text-sm">
+      <a href="#basic" class="rounded-lg border border-slate-200 bg-white px-3 py-2">基础信息</a><a href="#specs" class="rounded-lg border border-slate-200 bg-white px-3 py-2">机械 / 普通参数</a><a href="#workflow" class="rounded-lg border border-slate-200 bg-white px-3 py-2">状态与发布</a>
+    </div>
+    <div class="space-y-6">
+    <section id="basic" class="rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="mb-4 text-lg font-semibold">基础信息与参考价格</h2>
+      {editable?<ProductDraftForm action={path} categories={categories} product={p} revision={r} translation={translation} categoryId={primary}/>:<dl class="grid gap-3 text-sm md:grid-cols-2"><div><dt class="text-slate-500">产品名称</dt><dd>{translation?.name??'—'}</dd></div><div><dt class="text-slate-500">型号</dt><dd>{p.model_number??'—'}</dd></div><div><dt class="text-slate-500">分类</dt><dd>{categories.find(c=>c.id===primary)?.name??'未分类'}</dd></div><div><dt class="text-slate-500">简介</dt><dd>{translation?.short_description??'—'}</dd></div><div class="md:col-span-2 whitespace-pre-wrap"><dt class="text-slate-500">详细技术说明</dt><dd>{translation?.description_md??'—'}</dd></div></dl>}
+    </section>
+    <section id="specs" class="rounded-xl border border-slate-200 bg-white p-5">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 class="text-lg font-semibold">机械与普通技术参数</h2><p class="text-sm text-slate-500">按已启用的全局和分类模板生成实际表单。</p></div><a href="/admin/catalog#templates" class="text-sm text-sky-700">维护参数模板</a></div>
+      {inactiveValues.length>0&&<p class="mb-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">存在不再启用或不适用的历史参数，本页不会隐式删除。若需移除分类，请先启用旧模板、清空该分类专属参数并保存，再修改分类。</p>}
+      {editable&&templates.length>0?<ProductSpecForm action={path} revision={r} templates={templates} values={values}/>:templates.length>0?<div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-100"><tr><th class="p-3">参数</th><th class="p-3">值</th><th class="p-3">单位</th></tr></thead><tbody>{templates.map(d=>{const v=values.find(v=>v.spec_definition_id===d.id);return <tr class="border-t border-slate-200"><td class="p-3">{d.label}</td><td class="p-3">{v?(v.value_text??v.value_number??(v.value_boolean!==null&&v.value_boolean!==undefined?(v.value_boolean?'是':'否'):undefined)??(Array.isArray(v.value_json)?v.value_json.join('、'):undefined)??v.value_date??(v.value_min!==null&&v.value_max!==null?v.value_min+' – '+v.value_max:'—')):'未填写'}</td><td class="p-3">{v?.unit_override??d.default_unit??'—'}</td></tr>})}</tbody></table></div>:<p class="text-sm text-slate-500">暂无适用模板。可以创建全局模板或为当前分类新增字段。</p>}
+    </section>
+    <section id="workflow" class="rounded-xl border border-slate-200 bg-white p-5">
+      <h2 class="text-lg font-semibold">审核与发布</h2>
+      {missing.length>0?<p class="my-3 rounded bg-amber-50 p-3 text-sm text-amber-900">待补充必填参数：{missing.map(d=>d.label).join('、')}</p>:<p class="my-3 text-sm text-slate-500">当前普通参数模板未发现缺少必填项。测试数据、技术文件和电气性能管理仍在后续开发，不会自动生成数据。</p>}
+      {supported?<form method="post" action={path} class="space-y-3">
+        <input type="hidden" name="revision_id" value={r.id}/><input type="hidden" name="expected_updated_at" value={r.updated_at}/>
+        {pending?<><p class="text-sm">草稿已进入待发布状态。若需要修改请先退回设计中。正式发布后首个工程修订将锁定。</p><button name="action" value="reopen" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">退回设计中</button><label class="block text-sm"><input type="checkbox" name="confirm_publish"/> 确认本产品资料已审核，可以向公众展示。</label><button name="action" value="publish" disabled={missing.length>0} class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">正式发布</button></>:<button name="action" value="review" disabled={missing.length>0} class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">提交待发布</button>}
+      </form>:<div class="text-sm text-slate-600">{p.status==='published'?<>该工程修订已经发布，当前阶段仅支持查看。<a class="ml-2 text-sky-700" href={'/products/'+encodeURIComponent(p.slug)}>打开前台详情</a>。后续将支持从已发布版本创建新草稿修订。</>:'当前记录不属于可编辑的初始工程草稿。'}</div>}
+    </section>
+    </div>
+  </>}
+</AdminLayout>

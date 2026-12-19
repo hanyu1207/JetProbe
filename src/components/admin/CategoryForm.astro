@@ -1,0 +1,20 @@
+---
+interface Props {
+  item?: { id:string; slug:string; name:string; description:string|null; sort_order:number; is_active:boolean; parent_id:string|null };
+}
+const {item}=Astro.props;
+const input='mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';
+---
+<form method="post" action="/admin/catalog" class="space-y-3">
+  <input type="hidden" name="action" value="category"/>
+  {item && <input type="hidden" name="id" value={item.id}/>}
+  <div class="grid gap-3 md:grid-cols-2">
+    <label class="text-sm font-medium">分类名称<input class={input} name="name" required maxlength="120" value={item?.name ?? ''} placeholder="例如：由你确定正式分类名称"/></label>
+    <label class="text-sm font-medium">URL 标识<input class={input} name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={item?.slug ?? ''} placeholder="lowercase-slug"/></label>
+    <label class="text-sm font-medium md:col-span-2">说明<textarea class={input} name="description" maxlength="2000" rows="2">{item?.description ?? ''}</textarea></label>
+    <label class="text-sm font-medium">显示排序<input class={input} type="number" name="sort_order" required min="-1000000" max="1000000" step="1" value={item?.sort_order ?? 0}/></label>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" checked={item?.is_active ?? true}/> 启用（前台可见）</label>
+  </div>
+  {item?.parent_id && <p class="text-xs text-slate-500">现有父级关系保留；此版本不编辑分类层级。</p>}
+  <button type="submit" class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white">{item?'保存分类':'创建分类'}</button>
+</form>

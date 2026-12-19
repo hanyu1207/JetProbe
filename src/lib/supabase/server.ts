@@ -1,4 +1,4 @@
-import { createServerClient } from '@supabase/ssr';
+import { createServerClient, parseCookieHeader } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import type { APIContext } from 'astro';
 import { getRuntimeEnv, type RuntimeEnv } from './runtime';
@@ -9,14 +9,16 @@ function requirePublicConfig(env: RuntimeEnv) {
   }
 }
 
-export function createUserServerClient(context: APIContext) {
+export function createUserServerClient(context: Pick<APIContext, 'cookies' | 'request'>) {
   const env = getRuntimeEnv();
   requirePublicConfig(env);
 
   return createServerClient(env.PUBLIC_SUPABASE_URL!, env.PUBLIC_SUPABASE_ANON_KEY!, {
     cookies: {
       getAll() {
-        return context.cookies.getAll();
+        // Astro exposes individual cookies, not a getAll() method.
+        return parseCookieHeader(context.request.headers.get('Cookie') ?? '')
+          .filter((cookie): cookie is { name: string; value: string } => typeof cookie.value === 'string');
       },
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value, options }) => {
